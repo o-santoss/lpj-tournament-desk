@@ -17,7 +17,7 @@
 import { newToken, sameText } from './db.js';
 import { isoNow } from './time.js';
 import { normalizeConfig } from './ctx.js';
-import { PLANOS, CUSTOM, planoDoPedido } from './planos.js';
+import { PLANOS, CUSTOM, MARCA, FUNDOS, CORES, planoDoPedido, marcaLimpa } from './planos.js';
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -37,6 +37,10 @@ export function slugDe(nome) {
 // Planos como o ecrã os mostra (sem nada interno)
 export const planosPublicos = () => PLANOS.map((p) => ({ id: p.id, name: p.name, price: p.price, currency: 'eur', maxCourts: p.maxCourts, kinds: p.kinds, featured: !!p.featured, modules: p.modules, pt: p.pt, en: p.en }));
 export const customPublico = () => ({ ...CUSTOM, currency: 'eur' });
+export const marcaPublica = () => ({ ...MARCA, fundos: FUNDOS, cores: CORES });
+// Logótipo do clube: imagem PNG, JPEG ou WebP em «data:» (o browser já a reduz), até ~300 KB
+const LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+const LOGO_MAX = 420_000;
 
 // Corpo «x-www-form-urlencoded» com chaves encaixadas, como a API do Stripe pede
 function form(obj, prefix = '', out = new URLSearchParams()) {
@@ -109,6 +113,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
     return {
       kind: d.kind, name: d.name, venue: d.venue, from: d.from, to: d.to, courts: d.courts, tz: 'Europe/Lisbon',
       modules: p.modules, // a competição liga-se sozinha nos torneios sociais (server/ctx.js)
+      ...(d.brand ? { brand: { accent: d.brand.accent, fundo: d.brand.fundo }, logo: d.brand.logo || undefined } : {}),
     };
   }
 
@@ -149,7 +154,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
   function estado(o) {
     const d = JSON.parse(o.dados);
     const p = planoDoPedido(o.plan, d);
-    const out = { id: o.id, status: o.status, plan: o.plan, planName: p ? p.name : o.plan, amount: o.amount, currency: o.currency, name: d.name, club: d.club, email: o.email };
+    const out = { id: o.id, status: o.status, plan: o.plan, planName: p ? p.name : o.plan, amount: o.amount, currency: o.currency, name: d.name, club: d.club, email: o.email, brand: !!d.brand };
     if (o.status === 'criado') {
       const c = JSON.parse(o.dados);
       out.slug = o.slug;
@@ -176,20 +181,30 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
     const m = request.method;
     const ip = request.headers.get('cf-connecting-ip') || 'local';
 
-    if (m === 'GET' && p === '/api/loja/planos') return json(200, { planos: planosPublicos(), custom: customPublico(), pagamento: modo });
+    if (m === 'GET' && p === '/api/loja/planos') return json(200, { planos: planosPublicos(), custom: customPublico(), marca: marcaPublica(), pagamento: modo });
 
     if (m === 'POST' && p === '/api/loja/checkout') {
       if (modo === 'off') return refuse(503, 'loja_fechada');
-      const b = await body(request);
+      const b = await body(request, 600_000);
       if (!b) return refuse(400, 'bad_json');
-      const base = planoDoPedido(b.plan, { modules: b.modules, kind: b.kind });
+      // Identidade do clube (opção): cor de destaque, fundo e logótipo
+      let brand = null;
+      if (b.brand) {
+        brand = marcaLimpa(b.brand);
+        if (!brand) return refuse(400, 'loja_marca_cor');
+        const logo = b.brand.logo ? String(b.brand.logo) : '';
+        if (logo && (logo.length > LOGO_MAX || !LOGO.test(logo))) return refuse(400, 'loja_marca_logo');
+        if (logo) brand.logo = logo;
+      }
+      const base = planoDoPedido(b.plan, { modules: b.modules, kind: b.kind, brand });
       if (!base) return refuse(400, 'loja_plano');
       const d = {
         club: clean(b.club, 80), name: clean(b.name, 80), venue: clean(b.venue, 80), from: clean(b.from, 10), to: clean(b.to, 10),
         courts: Number(b.courts), kind: base.kinds.includes(b.kind) ? b.kind : base.kinds[0], lang: b.lang === 'en' ? 'en' : 'pt',
       };
       // Custom: guardam-se os módulos escolhidos (o preço calcula-se aqui, nunca vem do browser)
-      const pl = base.id === 'custom' ? planoDoPedido('custom', { modules: b.modules, kind: d.kind }) : base;
+      if (brand) d.brand = brand;
+      const pl = base.id === 'custom' ? planoDoPedido('custom', { modules: b.modules, kind: d.kind, brand }) : base;
       if (pl.id === 'custom') {
         d.modules = Object.keys(pl.modules);
         if (!d.modules.length && d.kind !== 'social') return refuse(400, 'loja_modulos');
@@ -214,7 +229,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
           client_reference_id: id,
           customer_email: email,
           locale: d.lang,
-          line_items: { 0: { quantity: 1, price_data: { currency: 'eur', unit_amount: pl.price, product_data: { name: `LPJ Tournament Desk · ${pl.name}`, description: d.name } } } },
+          line_items: { 0: { quantity: 1, price_data: { currency: 'eur', unit_amount: pl.price, product_data: { name: `LPJ Tournament Desk · ${pl.name}${pl.brand ? ' + identidade do clube' : ''}`, description: d.name } } } },
           metadata: { pedido: id, plan: pl.id },
           payment_intent_data: { metadata: { pedido: id, plan: pl.id } },
           success_url: volta,
@@ -275,7 +290,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
 
   // Para o gestor da plataforma: os pedidos mais recentes (sem o código do diretor nem a chave do pedido)
   const pedidos = () => sql.all('SELECT id, plan, amount, currency, email, dados, status, slug, error, created_at, paid_at, done_at FROM loja_pedidos ORDER BY created_at DESC LIMIT 200')
-    .map((o) => ({ ...o, dados: JSON.parse(o.dados) }));
+    .map((o) => { const d = JSON.parse(o.dados); if (d.brand) d.brand = { ...d.brand, logo: !!d.brand.logo }; return { ...o, dados: d }; });
 
   return { handle, pedidos, modo };
 }

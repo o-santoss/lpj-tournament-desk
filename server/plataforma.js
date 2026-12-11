@@ -78,9 +78,12 @@ export function makePlataforma({ sql, adminCode, torneio, loja: lojaOpts = {} })
   async function criarTorneio(slug, b, quem = 'gestor') {
     if (!SLUG.test(slug) || RESERVADOS.has(slug)) return { status: 400, data: { error: { code: 'slug_invalid', params: {} } } };
     if (sql.get('SELECT slug FROM torneios WHERE slug = ?', slug)) return { status: 409, data: { error: { code: 'slug_taken', params: {} } } };
-    const r = await passa(await torneio(slug, 'POST', '/__plataforma/config', b));
+    const { logo, ...cfgB } = b;
+    let r = await passa(await torneio(slug, 'POST', '/__plataforma/config', cfgB));
     if (r.status >= 400) return r;
     sql.run('INSERT INTO torneios(slug, name, created_at) VALUES (?, ?, ?)', slug, r.data.config.name, isoNow());
+    // logótipo do clube (identidade do clube): fica na base de dados do torneio
+    if (logo) { const l = await passa(await torneio(slug, 'POST', '/__plataforma/logo', { logo })); if (l.status < 400) r = l; }
     const c = await passa(await torneio(slug, 'POST', '/__plataforma/codigo'));
     log('torneio_criado', { slug, name: r.data.config.name, por: quem });
     return { status: 201, data: { torneio: r.data, code: c.data.code } };

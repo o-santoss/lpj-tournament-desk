@@ -94,6 +94,8 @@ export function makeTorneio({ sql, slug, legacy = false, staffCode = null, seed 
     if (request.method === 'POST' && p === '/__plataforma/config') {
       if (legacy) return json(409, { error: { code: 'legacy_fixed', params: {} } });
       const b = await request.json().catch(() => ({}));
+      // a identidade do clube mantém-se quando a configuração muda sem a trazer (página do gestor, mudar endereço)
+      if (b.brand === undefined && current && current.brand) b.brand = current.brand;
       const r = normalizeConfig(b, slug);
       if (r.error) return json(400, { error: { code: r.error, params: {} } });
       const novo = !current;
@@ -128,6 +130,17 @@ export function makeTorneio({ sql, slug, legacy = false, staffCode = null, seed 
       const r = p === '/__plataforma/importar' ? importExport(sql, b) : importFile(sql, b);
       if (r.error) return json(r.error === 'not_found' ? 404 : r.error === 'import_not_empty' ? 409 : 400, { error: { code: r.error, params: {} } });
       return json(200, r);
+    }
+    // Logótipo do clube (identidade do clube): guarda a imagem e marca-o na configuração
+    if (request.method === 'POST' && p === '/__plataforma/logo') {
+      if (!current || legacy || !current.brand) return json(404, { error: { code: 'torneio_inexistente', params: {} } });
+      const b = await request.json().catch(() => ({}));
+      const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/.exec(String(b.logo || ''));
+      if (!m || b.logo.length > 420_000) return json(400, { error: { code: 'loja_marca_logo', params: {} } });
+      setSetting(sql, 't_logo', b.logo);
+      current = { ...current, brand: { ...current.brand, logo: true } };
+      setSetting(sql, 't_config', JSON.stringify(current));
+      return json(200, estado());
     }
     if (request.method === 'POST' && p === '/__plataforma/codigo') {
       if (!current) return json(404, { error: { code: 'torneio_inexistente', params: {} } });
@@ -189,6 +202,13 @@ export function makeTorneio({ sql, slug, legacy = false, staffCode = null, seed 
     if (!current) return json(404, { error: { code: 'torneio_inexistente', params: {} } });
     if (archived) return json(404, { error: { code: 'torneio_arquivado', params: {} } });
     const c = current; // o pedido corre todo com a configuração que estava em uso quando chegou
+    // logótipo do clube: público (aparece no cabeçalho de todas as páginas do torneio)
+    if (p === '/api/brand/logo' && request.method === 'GET') {
+      const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(getSetting(sql, 't_logo') || '');
+      if (!m) return json(404, { error: { code: 'not_found', params: {} } });
+      const bin = Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0));
+      return new Response(bin, { headers: { 'Content-Type': m[1], 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
+    }
     return withCfg(c, async () => {
       if (p === '/api/staff/torneio') return paginas(request);
       if (p === '/api/staff/itf') return itf(request);

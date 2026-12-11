@@ -4,6 +4,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { DAYS, COURTS, TZ, SHUTTLE_DAYS } from './config.js';
 import { STAGES } from './circuito.js';
+import { marcaLimpa } from './planos.js';
 
 // Módulos que o gestor da plataforma liga em cada torneio
 export const MODULES = ['campos', 'avisos', 'fotos', 'equipa', 'caixa', 'shuttle', 'contas', 'desafio', 'sugestoes', 'comp'];
@@ -99,7 +100,10 @@ export function normalizeConfig(b, slug) {
   const ci = b.circuit || {};
   const season = Number(ci.season);
   const circuit = kind === 'social' && STAGES.includes(ci.stage) && Number.isInteger(season) && season >= 2025 && season <= 2100 ? { season, stage: ci.stage } : null;
-  return { cfg: { slug, kind, name, venue: clean(b.venue, 80), days, staffDays, courts, courtNames, tz, teamAreas, modules, itf, custom, circuit, show: b.show || { j: {}, e: {} } } };
+  // Identidade do clube (cores; o logótipo vive à parte, em /api/brand/logo)
+  const brand = marcaLimpa(b.brand);
+  if (brand && b.brand.logo === true) brand.logo = true;
+  return { cfg: { slug, kind, name, venue: clean(b.venue, 80), days, staffDays, courts, courtNames, tz, teamAreas, modules, itf, custom, circuit, brand, show: b.show || { j: {}, e: {} } } };
 }
 
 // O que o diretor de prova escolhe que se vê em cada página (dentro dos módulos ligados)
@@ -113,6 +117,6 @@ export function normalizeShow(b) {
 export function publicCfg(c = cfg()) {
   return {
     slug: c.slug, kind: c.kind || 'pro', name: c.name, venue: c.venue || '', days: c.days, staffDays: c.staffDays, courts: c.courts, courtNames: c.courtNames || {},
-    tz: c.tz, modules: c.modules, show: c.show, teamAreas: c.teamAreas, itf: c.itf || null, custom: c.custom || [], circuit: c.circuit || null, legacy: !!c.legacy,
+    tz: c.tz, modules: c.modules, show: c.show, teamAreas: c.teamAreas, itf: c.itf || null, custom: c.custom || [], circuit: c.circuit || null, brand: c.brand || null, legacy: !!c.legacy,
   };
 }

@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { useMemo, useState, useEffect } from 'react';
 import { makeT, initialLang, saveLang } from './i18n.js';
 import { BASE, PAGE, setTorneio, tc } from './torneio.js';
+import { applyBrand } from './marca.js';
 import PlayerApp from './player.jsx';
 import StaffApp from './staff.jsx';
 import TeamApp from './team.jsx';
@@ -68,7 +69,7 @@ async function boot() {
   else {
     try {
       const r = await fetch('/api/config');
-      if (r.ok) setTorneio((await r.json()).torneio);
+      if (r.ok) { setTorneio((await r.json()).torneio); applyBrand(tc.brand); } // identidade do clube: cores do clube
       else estado = 'sem';
     } catch { estado = BASE ? 'rede' : 'ok'; } // no MLO, sem rede, segue como sempre (as páginas mostram o erro)
     if (estado !== 'ok') plataforma();

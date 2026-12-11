@@ -57,8 +57,39 @@ export function custom(escolha, kind) {
 }
 
 // O plano de um pedido: fixo (Starter, Pro, Business) ou Custom com os módulos escolhidos (d.modules, d.kind)
+// d.brand: com identidade do clube (soma o preço da opção, se o plano não a incluir)
 export function planoDoPedido(id, d = {}) {
-  if (String(id || '').toLowerCase() !== 'custom') return plano(id);
-  const c = custom(d.modules, d.kind);
-  return { id: 'custom', name: CUSTOM.name, maxCourts: CUSTOM.maxCourts, kinds: CUSTOM.kinds, modules: c.modules, price: c.price };
+  let p;
+  if (String(id || '').toLowerCase() !== 'custom') p = plano(id);
+  else {
+    const c = custom(d.modules, d.kind);
+    p = { id: 'custom', name: CUSTOM.name, maxCourts: CUSTOM.maxCourts, kinds: CUSTOM.kinds, modules: c.modules, price: c.price };
+  }
+  if (!p || !d.brand) return p;
+  return { ...p, price: p.price + marcaPreco(p.id), brand: true };
 }
+
+// Identidade do clube (opção premium): logótipo do clube no lugar do da LPJ Sports e as cores do clube em todas as
+// páginas do torneio (jogadores/as, equipa, diretor de prova). Paga-se à parte; no Business já vem incluída.
+export const MARCA = {
+  price: 7900, includedIn: ['business'],
+  pt: 'Identidade do clube: logótipo e cores do clube em todas as páginas', en: 'Club identity: your logo and colours on every page',
+};
+// Fundos possíveis (todos escuros, para o texto claro se ler sempre bem); a cor de destaque é livre
+export const FUNDOS = [
+  { id: 'grafite', pt: 'Grafite', en: 'Graphite', bg: '#0e1115', surface: '#161a20', surface2: '#1e242c' },
+  { id: 'noite', pt: 'Azul-noite', en: 'Midnight blue', bg: '#0b1222', surface: '#121b30', surface2: '#1a2540' },
+  { id: 'floresta', pt: 'Verde-floresta', en: 'Forest green', bg: '#0b1510', surface: '#122019', surface2: '#1a2b22' },
+  { id: 'bordeaux', pt: 'Bordeaux', en: 'Burgundy', bg: '#170c10', surface: '#221418', surface2: '#2e1c21' },
+  { id: 'carvao', pt: 'Carvão', en: 'Charcoal', bg: '#121212', surface: '#1b1b1b', surface2: '#252525' },
+];
+export const CORES = ['#c8895a', '#e0b43c', '#3fa66b', '#2f80ed', '#d64545', '#9b59d0', '#18a7b5', '#f2f2f2'];
+const HEX = /^#[0-9a-fA-F]{6}$/;
+// { accent, fundo } do formulário → arrumado, ou null
+export function marcaLimpa(m) {
+  if (!m || typeof m !== 'object') return null;
+  const accent = HEX.test(m.accent || '') ? m.accent.toLowerCase() : null;
+  const fundo = FUNDOS.some((f) => f.id === m.fundo) ? m.fundo : 'grafite';
+  return accent ? { accent, fundo } : null;
+}
+export const marcaPreco = (planId) => (MARCA.includedIn.includes(planId) ? 0 : MARCA.price);

@@ -2,7 +2,8 @@
 //   /?checkout=<plano>        dados do torneio → pagamento no Stripe (ou de demonstração, em ensaios)
 //   /?pedido=<id>&k=<chave>   regresso do pagamento: espera pela confirmação e mostra os acessos ao torneio criado
 import { useEffect, useState } from 'react';
-import { plano, PLANOS, CUSTOM, custom } from '../server/planos.js';
+import { plano, PLANOS, CUSTOM, custom, MARCA, FUNDOS, CORES, marcaPreco } from '../server/planos.js';
+import { brandVars } from './marca.js';
 import { SaasNav, euro } from './saas-v3.jsx';
 
 const ERROS = {
@@ -12,6 +13,8 @@ const ERROS = {
   loja_email: ['O email não parece certo.', 'That email does not look right.'],
   loja_campos: ['Número de campos acima do que o plano inclui (até {max}).', 'More courts than the plan includes (up to {max}).'],
   loja_modulos: ['Escolhe pelo menos um módulo (ou um torneio social).', 'Pick at least one module (or a social tournament).'],
+  loja_marca_cor: ['Escolhe a cor do clube.', 'Pick the club colour.'],
+  loja_marca_logo: ['O logótipo tem de ser uma imagem PNG, JPG ou WebP (até 300 KB).', 'The logo must be a PNG, JPG or WebP image (up to 300 KB).'],
   loja_pagamento: ['Não foi possível abrir a página de pagamento. Tenta outra vez.', 'Could not open the payment page. Please try again.'],
   cfg_name: ['Indica o nome do torneio.', 'Enter the tournament name.'],
   cfg_days: ['Confirma as datas: o fim não pode ser antes do início (máximo 62 dias).', 'Check the dates: the end cannot be before the start (62 days max).'],
@@ -28,6 +31,36 @@ async function api(method, path, body) {
   return j;
 }
 
+// Logótipo: reduz no browser para no máximo 480 px (PNG; se ficar grande, WebP), para não pesar na página
+function lerLogo(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) { reject({ code: 'loja_marca_logo' }); return; }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 480 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let d = c.toDataURL('image/png');
+      if (d.length > 400_000) d = c.toDataURL('image/webp', 0.85);
+      if (d.length > 400_000 || !d.startsWith('data:image/')) reject({ code: 'loja_marca_logo' }); else resolve(d);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject({ code: 'loja_marca_logo' }); };
+    img.src = url;
+  });
+}
+
+// Pré-visualização: um cabeçalho e um botão com o logótipo e as cores escolhidas
+function MarcaPreview({ brand, logo, nome, pt }) {
+  const v = brandVars(brand) || {};
+  return <div className="marca-preview" style={v}>
+    <div className="marca-preview__top">{logo ? <img src={logo} alt="" /> : <span className="marca-preview__nologo">{pt ? 'Logótipo' : 'Logo'}</span>}<b>{nome || (pt ? 'O teu torneio' : 'Your tournament')}</b></div>
+    <div className="marca-preview__body"><span className="marca-preview__chip">{pt ? 'Reservas' : 'Bookings'}</span><span className="marca-preview__btn">{pt ? 'Reservar campo' : 'Book a court'}</span></div>
+  </div>;
+}
+
 function Checkout({ lang, setLang }) {
   const pt = lang === 'pt'; const t = (a, b) => pt ? a : b;
   const pedido = String(new URLSearchParams(location.search).get('checkout') || '').toLowerCase();
@@ -39,6 +72,17 @@ function Checkout({ lang, setLang }) {
   const plan = isCustom ? { ...CUSTOM, price: custom(mods, data.kind).price } : fixo;
   const temEquipa = mods.includes('caixa') || mods.includes('desafio');
   const toggle = (id) => setMods(mods.includes(id) ? mods.filter((x) => x !== id) : [...mods, id]);
+  // Identidade do clube (opção premium)
+  const [brandOn, setBrandOn] = useState(new URLSearchParams(location.search).get('marca') === '1');
+  const [brand, setBrand] = useState({ accent: CORES[0], fundo: FUNDOS[0].id });
+  const [logo, setLogo] = useState('');
+  const precoMarca = marcaPreco(plan.id);
+  const total = plan.price + (brandOn ? precoMarca : 0);
+  async function escolherLogo(e) {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try { setLogo(await lerLogo(f)); setMsg(''); } catch (er) { setLogo(''); setMsg(erro(er, pt)); }
+  }
   const [modo, setModo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -47,7 +91,7 @@ function Checkout({ lang, setLang }) {
   async function submit(e) {
     e.preventDefault(); setBusy(true); setMsg('');
     try {
-      const r = await api('POST', '/api/loja/checkout', { ...data, courts: Number(data.courts), plan: plan.id, lang, ...(isCustom ? { modules: mods } : {}) });
+      const r = await api('POST', '/api/loja/checkout', { ...data, courts: Number(data.courts), plan: plan.id, lang, ...(isCustom ? { modules: mods } : {}), ...(brandOn ? { brand: { ...brand, logo: logo || undefined } } : {}) });
       location.href = r.url;
     } catch (er) { setMsg(erro(er, pt)); setBusy(false); }
   }
@@ -76,13 +120,26 @@ function Checkout({ lang, setLang }) {
           return <label key={x.id} className="checkout-mod"><input type="checkbox" checked={forcado || mods.includes(x.id)} disabled={forcado} onChange={() => toggle(x.id)} /><span>{pt ? x.pt : x.en}</span><b>+{euro(x.price, lang)}</b></label>;
         })}
         {data.kind === 'social' ? <label className="checkout-mod"><input type="checkbox" checked disabled /><span>{pt ? CUSTOM.social.pt : CUSTOM.social.en}</span><b>+{euro(CUSTOM.social.price, lang)}</b></label> : null}
-        <p className="checkout-total"><span>{t('Total', 'Total')}</span><strong>{euro(plan.price, lang)}</strong></p>
+        <p className="checkout-total"><span>{t('Total', 'Total')}</span><strong>{euro(total, lang)}</strong></p>
       </fieldset> : null}
+      <fieldset className={`checkout-mods marca${brandOn ? ' marca--on' : ''}`}>
+        <legend>{t('Premium', 'Premium')}</legend>
+        <label className="checkout-mod"><input type="checkbox" checked={brandOn} onChange={(e) => setBrandOn(e.target.checked)} /><span><b className="marca__title">{t('Identidade do clube', 'Club identity')}</b><br /><small>{t('O logótipo e as cores do clube em todas as páginas do torneio: jogadores/as, equipa e diretor de prova.', 'Your club logo and colours on every tournament page: players, team and tournament director.')}</small></span><b>{precoMarca ? `+${euro(precoMarca, lang)}` : t('Incluído', 'Included')}</b></label>
+        {brandOn ? <div className="marca__grid">
+          <div className="marca__opts">
+            <label className="field"><span>{t('Logótipo (PNG, JPG ou WebP)', 'Logo (PNG, JPG or WebP)')}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={escolherLogo} /></label>
+            <div className="field"><span>{t('Cor do clube', 'Club colour')}</span><div className="marca__cores">{CORES.map((c) => <button type="button" key={c} className={`marca__cor${brand.accent === c ? ' on' : ''}`} style={{ background: c }} aria-label={c} onClick={() => setBrand({ ...brand, accent: c })} />)}<label className="marca__cor marca__cor--livre" title={t('Outra cor', 'Other colour')}><input type="color" value={brand.accent} onChange={(e) => setBrand({ ...brand, accent: e.target.value.toLowerCase() })} /></label></div></div>
+            <div className="field"><span>{t('Fundo', 'Background')}</span><div className="marca__fundos">{FUNDOS.map((f) => <button type="button" key={f.id} className={`marca__fundo${brand.fundo === f.id ? ' on' : ''}`} style={{ background: f.surface }} onClick={() => setBrand({ ...brand, fundo: f.id })}><i style={{ background: f.bg }} />{pt ? f.pt : f.en}</button>)}</div></div>
+          </div>
+          <MarcaPreview brand={brand} logo={logo} nome={data.name} pt={pt} />
+        </div> : null}
+        {!isCustom && brandOn ? <p className="checkout-total"><span>{t('Total', 'Total')}</span><strong>{euro(total, lang)}</strong></p> : null}
+      </fieldset>
       <label className="field"><span>{t('Email da organização', 'Organisation email')}</span><input required type="email" maxLength={120} placeholder="email@clube.pt" {...change('email')} /></label>
       {msg ? <p className="checkout-err" role="alert">{msg}</p> : null}
       {modo === 'demo' ? <p className="checkout-note">{t('Modo de demonstração: nenhum pagamento real é feito.', 'Demo mode: no real payment is made.')}</p> : null}
       {modo === 'off' ? <p className="checkout-err">{erro({ code: 'loja_fechada' }, pt)}</p> : null}
-      <button className="btn btn--main" disabled={busy || modo === 'off' || !modo}>{busy ? t('A abrir o pagamento…', 'Opening payment…') : `${t('Pagar', 'Pay')} ${euro(plan.price, lang)}`}</button>
+      <button className="btn btn--main" disabled={busy || modo === 'off' || !modo}>{busy ? t('A abrir o pagamento…', 'Opening payment…') : `${t('Pagar', 'Pay')} ${euro(total, lang)}`}</button>
       <small className="checkout-note">{t('O pagamento é feito numa página segura do Stripe. Assim que for confirmado, o torneio é criado e recebes o endereço e o código do diretor de prova.', 'Payment happens on a secure Stripe page. As soon as it is confirmed, the tournament is created and you get its address and the tournament director code.')}</small>
     </form>
   </section></main></div>;

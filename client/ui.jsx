@@ -1,7 +1,7 @@
 // Peças comuns: cabeçalho, rodapé, legenda, grelha, folha (janela de baixo), avisos.
 import { useEffect, useRef, useState } from 'react';
 import { hhmm, dayLabel, courtLabel, courtName, COVERED } from './i18n.js';
-import { tc, href, isOn } from './torneio.js';
+import { tc, href, isOn, BASE } from './torneio.js';
 
 // Relógio com a hora da Madeira (a do torneio), mesmo que o aparelho esteja noutro fuso
 export function Clock({ t, inline }) {
@@ -49,9 +49,11 @@ export function Header({ t, lang, setLang, who, profile, onLogout, compact, cloc
   return (
     <header className={`top${compact ? ' top--compact' : ''}`}>
       <div className="top__bar">
-        <a className="top__logolink" href="https://www.lpjsports.pt" target="_blank" rel="noopener" aria-label="LPJ Sports — lpjsports.pt">
-          <img className="top__logo" src="/img/lpj-logo.png" alt="LPJ Sports" width="74" height="45" />
-        </a>
+        {tc.brand && tc.brand.logo
+          ? <span className="top__logolink"><img className="top__logo top__logo--club" src={`${BASE}/api/brand/logo`} alt={tc.name} /></span>
+          : <a className="top__logolink" href="https://www.lpjsports.pt" target="_blank" rel="noopener" aria-label="LPJ Sports — lpjsports.pt">
+            <img className="top__logo" src="/img/lpj-logo.png" alt="LPJ Sports" width="74" height="45" />
+          </a>}
         <div className="top__ev">
           <strong>{t('event')}</strong>
           <span>{t('venue')}</span>

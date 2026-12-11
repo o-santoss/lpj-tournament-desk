@@ -222,3 +222,42 @@ test('Custom em demonstração: torneio social só com a competição e os módu
   assert.equal(s.links.prova, `/t/${s.slug}/prova`);
   setNowOverride(null);
 });
+
+// PNG 1x1 transparente
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+test('identidade do clube: soma o preço, o torneio fica com as cores e o logótipo; o gestor não a apaga', async () => {
+  setNowOverride('2027-03-01T08:00');
+  let corpo;
+  const w0 = mundo({ stripeKey: 'sk_test_x', fetchImpl: async (u, i) => { corpo = new URLSearchParams(i.body); return new Response(JSON.stringify({ id: 'cs_b', url: 'https://checkout.stripe.com/b' }), { status: 200 }); } });
+  await w0.p('POST', '/api/loja/checkout', { ...PEDIDO, brand: { accent: '#2F80ED', fundo: 'noite', logo: PNG } });
+  assert.equal(corpo.get('line_items[0][price_data][unit_amount]'), String(44900 + 7900));
+  await w0.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'business', brand: { accent: '#2f80ed' } });
+  assert.equal(corpo.get('line_items[0][price_data][unit_amount]'), '89900'); // incluída no Business
+
+  const w = mundo({ demo: true });
+  assert.equal((await w.p('POST', '/api/loja/checkout', { ...PEDIDO, brand: { accent: 'azul' } })).error.code, 'loja_marca_cor');
+  assert.equal((await w.p('POST', '/api/loja/checkout', { ...PEDIDO, brand: { accent: '#2f80ed', logo: 'data:image/svg+xml;base64,PHN2Zz4=' } })).error.code, 'loja_marca_logo');
+  const c = await w.p('POST', '/api/loja/checkout', { ...PEDIDO, brand: { accent: '#2F80ED', fundo: 'noite', logo: PNG } });
+  const s = await w.p('POST', `/api/loja/pedidos/${q(c.url).pedido}/simular`, { k: q(c.url).k });
+  assert.equal(s.amount, 44900 + 7900);
+  assert.equal(s.brand, true);
+  const cf = (await w.t(s.slug, 'GET', '/api/config')).torneio;
+  assert.deepEqual(cf.brand, { accent: '#2f80ed', fundo: 'noite', logo: true });
+  const logo = await w.t(s.slug, 'GET', '/api/brand/logo');
+  assert.equal(logo.status, 200);
+
+  // o gestor muda a configuração sem mexer na identidade: fica igual; os pedidos não trazem a imagem
+  const g = (await w.p('POST', '/api/gestor/login', { code: 'GESTOR-LUIS' })).token;
+  const up = await w.p('PATCH', `/api/gestor/torneios/${s.slug}`, { name: 'Outro nome', from: '2027-03-10', to: '2027-03-14', courts: 6, modules: { campos: true } }, g);
+  assert.equal(up.status, 200);
+  assert.deepEqual(up.torneio.config.brand, { accent: '#2f80ed', fundo: 'noite', logo: true });
+  const ped = (await w.p('GET', '/api/gestor/pedidos', null, g)).pedidos[0];
+  assert.equal(ped.dados.brand.logo, true);
+  // sem identidade: brand null e sem logótipo
+  const c2 = await w.p('POST', '/api/loja/checkout', { ...PEDIDO, name: 'Sem Marca' });
+  const s2 = await w.p('POST', `/api/loja/pedidos/${q(c2.url).pedido}/simular`, { k: q(c2.url).k });
+  assert.equal((await w.t(s2.slug, 'GET', '/api/config')).torneio.brand, null);
+  assert.equal((await w.t(s2.slug, 'GET', '/api/brand/logo')).status, 404);
+  setNowOverride(null);
+});
