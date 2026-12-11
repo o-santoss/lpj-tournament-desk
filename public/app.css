@@ -1366,6 +1366,9 @@ body.embed .main { padding: 4px 0 8px; }
 .marca__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 6px; }
 .marca__opts { display: grid; gap: 12px; align-content: start; }
 .marca__opts input[type=file] { min-height: 0; padding: 8px; font-size: 13px; }
+.marca__ok { color: #5cc98a; font-weight: 600; }
+.pg-logo { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.pg-logo__img { width: 72px; height: 72px; object-fit: contain; border-radius: 12px; background: var(--surface-2); padding: 6px; }
 .marca__cores, .marca__fundos { display: flex; flex-wrap: wrap; gap: 8px; }
 .marca__cor { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); padding: 0; cursor: pointer; position: relative; overflow: hidden; }
 .marca__cor.on { border-color: var(--text); box-shadow: 0 0 0 3px rgba(var(--copper-rgb), .45); }

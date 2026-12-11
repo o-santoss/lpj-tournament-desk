@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Notice } from './ui.jsx';
 import { BASE, setTorneio, tc } from './torneio.js';
+import { lerLogo, LOGO_ACCEPT } from './marca.js';
 
 export function PagesEditor({ t, api, showToast }) {
   const [d, setD] = useState(null);
@@ -23,6 +24,25 @@ export function PagesEditor({ t, api, showToast }) {
       showToast(t('pages_saved'));
     } catch (e) { setErr(t.err(e)); } finally { setBusy(false); }
   }
+
+  // Identidade do clube: o diretor de prova pode pôr ou trocar o logótipo a qualquer momento
+  const [logoV, setLogoV] = useState(0);
+  async function trocarLogo(e) {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    setBusy(true); setErr('');
+    try {
+      const logo = await lerLogo(f);
+      const r = await api.post('/api/staff/brand/logo', { logo });
+      const v = Date.now();
+      setD(r); setTorneio(r.torneio); setLogoV(v);
+      // o cabeçalho desta página mostra já o logótipo novo
+      document.querySelectorAll('.top__logo--club').forEach((i) => { i.src = `${BASE}/api/brand/logo?v=${v}`; });
+      showToast(pt ? 'Logótipo guardado' : 'Logo saved');
+    } catch (er) { setErr(t.err(er)); } finally { setBusy(false); }
+  }
+  const pt = t.lang !== 'en';
 
   const base = `${location.origin}${BASE}`;
   const social = tc.kind === 'social';
@@ -59,6 +79,14 @@ export function PagesEditor({ t, api, showToast }) {
         {group('j', t('pages_players'))}
         {group('e', t('pages_team'))}
       </div>
+      {d.torneio.brand ? <section className="card">
+        <h2 className="h3">{pt ? 'Logótipo do clube' : 'Club logo'}</h2>
+        <div className="pg-logo">
+          {d.torneio.brand.logo ? <img className="pg-logo__img" src={`${BASE}/api/brand/logo${logoV ? `?v=${logoV}` : ''}`} alt="" /> : <p className="muted">{pt ? 'Ainda não há logótipo: o cabeçalho mostra o da LPJ.' : 'No logo yet: the header shows the LPJ one.'}</p>}
+          <label className="btn btn--small">{d.torneio.brand.logo ? (pt ? 'Trocar logótipo' : 'Change logo') : (pt ? 'Escolher logótipo' : 'Choose logo')}<input type="file" hidden accept={LOGO_ACCEPT} disabled={busy} onChange={trocarLogo} /></label>
+        </div>
+        <small className="muted">{pt ? 'PNG, JPG, WebP ou SVG. Aparece no cabeçalho de todas as páginas do torneio.' : 'PNG, JPG, WebP or SVG. Shown in the header of every tournament page.'}</small>
+      </section> : null}
       <section className="card">
         <h2 className="h3">{t('pages_links')}</h2>
         {links.map(([k, u]) => (

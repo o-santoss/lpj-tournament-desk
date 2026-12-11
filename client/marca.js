@@ -31,3 +31,45 @@ export function applyBrand(brand, el = document.documentElement) {
   }
   return true;
 }
+
+// Logótipo: o browser reduz a imagem antes de a enviar (o servidor aceita até ~400 KB em texto). Tenta PNG
+// (mantém o fundo transparente) em tamanhos cada vez mais pequenos; WebP só se o browser o souber gerar (o Safari
+// devolve PNG quando se pede WebP); JPEG só em último caso. Aceita PNG, JPG, WebP, SVG e GIF de qualquer tamanho.
+const LOGO_TIPOS = /^image\/(png|jpeg|webp|svg\+xml|gif)$/;
+export const LOGO_ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml,image/gif';
+const LOGO_LIMITE = 400_000;
+export function lerLogo(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !LOGO_TIPOS.test(file.type || '')) { reject({ code: 'loja_marca_logo' }); return; }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const w0 = img.naturalWidth || img.width || 480, h0 = img.naturalHeight || img.height || 480;
+      const desenha = (max, fundo) => {
+        const k = Math.min(1, max / Math.max(w0, h0));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+        const g = c.getContext('2d');
+        if (fundo) { g.fillStyle = fundo; g.fillRect(0, 0, c.width, c.height); }
+        g.drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      };
+      const ok = (d, tipo) => d && d.startsWith(`data:${tipo}`) && d.length <= LOGO_LIMITE;
+      try {
+        for (const max of [480, 400, 320, 256, 200]) {
+          const c = desenha(max);
+          const png = c.toDataURL('image/png');
+          if (ok(png, 'image/png')) { resolve(png); return; }
+          const webp = c.toDataURL('image/webp', 0.9);
+          if (ok(webp, 'image/webp')) { resolve(webp); return; }
+        }
+        const jpg = desenha(320, '#ffffff').toDataURL('image/jpeg', 0.85);
+        if (ok(jpg, 'image/jpeg')) { resolve(jpg); return; }
+      } catch { /* imagem que o browser não deixa ler: cai no erro abaixo */ }
+      reject({ code: 'loja_marca_logo' });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject({ code: 'loja_marca_logo' }); };
+    img.src = url;
+  });
+}

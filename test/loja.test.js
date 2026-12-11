@@ -261,3 +261,26 @@ test('identidade do clube: soma o preço, o torneio fica com as cores e o logót
   assert.equal((await w.t(s2.slug, 'GET', '/api/brand/logo')).status, 404);
   setNowOverride(null);
 });
+
+test('identidade do clube sem logótipo: o diretor de prova põe-no depois no painel', async () => {
+  setNowOverride('2027-02-01T10:00:00Z');
+  const w = mundo({ demo: true });
+  const c = await w.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'custom', modules: ['campos'], brand: { accent: '#2f80ed', fundo: 'noite' } });
+  const s = await w.p('POST', `/api/loja/pedidos/${q(c.url).pedido}/simular`, { k: q(c.url).k });
+  assert.deepEqual((await w.t(s.slug, 'GET', '/api/config')).torneio.brand, { accent: '#2f80ed', fundo: 'noite' });
+  // sem sessão não dá; com imagem inválida não dá
+  assert.equal((await w.t(s.slug, 'POST', '/api/staff/brand/logo', { logo: PNG })).status, 401);
+  const tok = (await w.t(s.slug, 'POST', '/api/staff/login', { code: s.code })).token;
+  assert.equal((await w.t(s.slug, 'POST', '/api/staff/brand/logo', { logo: 'data:image/svg+xml;base64,PHN2Zz4=' }, tok)).error.code, 'loja_marca_logo');
+  const r = await w.t(s.slug, 'POST', '/api/staff/brand/logo', { logo: PNG }, tok);
+  assert.equal(r.status, 200);
+  assert.equal(r.torneio.brand.logo, true);
+  assert.equal((await w.t(s.slug, 'GET', '/api/config')).torneio.brand.logo, true);
+  assert.equal((await w.t(s.slug, 'GET', '/api/brand/logo')).status, 200);
+  // num torneio sem identidade do clube o diretor não pode pôr logótipo
+  const c2 = await w.p('POST', '/api/loja/checkout', { ...PEDIDO, name: 'Sem Marca' });
+  const s2 = await w.p('POST', `/api/loja/pedidos/${q(c2.url).pedido}/simular`, { k: q(c2.url).k });
+  const tok2 = (await w.t(s2.slug, 'POST', '/api/staff/login', { code: s2.code })).token;
+  assert.equal((await w.t(s2.slug, 'POST', '/api/staff/brand/logo', { logo: PNG }, tok2)).status, 404);
+  setNowOverride(null);
+});

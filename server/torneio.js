@@ -135,11 +135,7 @@ export function makeTorneio({ sql, slug, legacy = false, staffCode = null, seed 
     if (request.method === 'POST' && p === '/__plataforma/logo') {
       if (!current || legacy || !current.brand) return json(404, { error: { code: 'torneio_inexistente', params: {} } });
       const b = await request.json().catch(() => ({}));
-      const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/.exec(String(b.logo || ''));
-      if (!m || b.logo.length > 420_000) return json(400, { error: { code: 'loja_marca_logo', params: {} } });
-      setSetting(sql, 't_logo', b.logo);
-      current = { ...current, brand: { ...current.brand, logo: true } };
-      setSetting(sql, 't_config', JSON.stringify(current));
+      if (!guardarLogo(b.logo, 'gestor')) return json(400, { error: { code: 'loja_marca_logo', params: {} } });
       return json(200, estado());
     }
     if (request.method === 'POST' && p === '/__plataforma/codigo') {
@@ -151,6 +147,27 @@ export function makeTorneio({ sql, slug, legacy = false, staffCode = null, seed 
       return json(200, { code });
     }
     return json(404, { error: { code: 'not_found', params: {} } });
+  }
+
+  // Logótipo do clube: imagem PNG/JPG/WebP em data URL, até ~420 KB; fica numa definição à parte da configuração
+  function guardarLogo(logo, quem) {
+    const v = String(logo || '');
+    if (v.length > 420_000 || !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(v)) return false;
+    setSetting(sql, 't_logo', v);
+    current = { ...current, brand: { ...current.brand, logo: true } };
+    setSetting(sql, 't_config', JSON.stringify(current));
+    log(sql, quem, 'logotipo_alterado');
+    return true;
+  }
+
+  // O diretor de prova muda o logótipo (só nos torneios com a identidade do clube)
+  async function logoStaff(request) {
+    if (!core.isStaff(request)) return json(401, { error: { code: 'login_required', params: {} } });
+    if (request.method !== 'POST') return json(405, { error: { code: 'not_found', params: {} } });
+    if (legacy || !current.brand) return json(404, { error: { code: 'module_off', params: { module: 'brand' } } });
+    const b = await request.json().catch(() => ({}));
+    if (!guardarLogo(b.logo, 'staff')) return json(400, { error: { code: 'loja_marca_logo', params: {} } });
+    return json(200, { torneio: publicCfg(current), modules: MODULES, pages: MODULE_PAGES });
   }
 
   // O diretor de prova escolhe o que as jogadoras e a equipa veem
@@ -204,13 +221,19 @@ export function makeTorneio({ sql, slug, legacy = false, staffCode = null, seed 
     const c = current; // o pedido corre todo com a configuração que estava em uso quando chegou
     // logótipo do clube: público (aparece no cabeçalho de todas as páginas do torneio)
     if (p === '/api/brand/logo' && request.method === 'GET') {
-      const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(getSetting(sql, 't_logo') || '');
+      const v = getSetting(sql, 't_logo') || '';
+      const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(v);
       if (!m) return json(404, { error: { code: 'not_found', params: {} } });
+      // no-cache + ETag: o browser guarda a imagem, mas vê logo quando o diretor de prova a troca
+      const etag = `"${v.length.toString(36)}-${m[2].slice(-24).replace(/[^A-Za-z0-9]/g, '')}"`;
+      const h = { 'Content-Type': m[1], 'Cache-Control': 'no-cache', ETag: etag, 'X-Content-Type-Options': 'nosniff' };
+      if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: h });
       const bin = Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0));
-      return new Response(bin, { headers: { 'Content-Type': m[1], 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
+      return new Response(bin, { headers: h });
     }
     return withCfg(c, async () => {
       if (p === '/api/staff/torneio') return paginas(request);
+      if (p === '/api/staff/brand/logo') return logoStaff(request);
       if (p === '/api/staff/itf') return itf(request);
       if (p === '/api/staff/convites') return convites(request);
       if (p.startsWith('/api/mod/') || p.startsWith('/api/staff/mod/')) return (await custom.handle(request, core.isStaff)) || core.handle(request);
