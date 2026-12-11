@@ -1,0 +1,2939 @@
+{
+"tipo": "lpj-tdesk-export",
+"origem": "mlo-2026",
+"versao": 1,
+"em": "2026-12-09T16:58:56.595Z",
+"config": {
+"days": [
+"2026-11-13",
+"2026-11-14",
+"2026-11-15",
+"2026-11-16",
+"2026-11-17",
+"2026-11-18",
+"2026-11-19",
+"2026-11-20",
+"2026-11-21",
+"2026-11-22"
+],
+"courts": [
+1,
+2,
+3,
+4
+],
+"block": 30,
+"pairs": 2,
+"dailyMax": 60,
+"tz": "Atlantic/Madeira",
+"now": {
+"day": "2026-12-09",
+"min": 1018
+}
+},
+"overview": {
+"role": "staff",
+"days": [
+{
+"day": "2026-11-13",
+"status": "draft",
+"maxMinutes": 60,
+"slots": 0,
+"bookings": 0
+},
+{
+"day": "2026-11-14",
+"status": "published",
+"maxMinutes": 60,
+"slots": 32,
+"bookings": 9
+},
+{
+"day": "2026-11-15",
+"status": "published",
+"maxMinutes": 60,
+"slots": 32,
+"bookings": 9
+},
+{
+"day": "2026-11-16",
+"status": "published",
+"maxMinutes": 30,
+"slots": 32,
+"bookings": 0
+},
+{
+"day": "2026-11-17",
+"status": "draft",
+"maxMinutes": 60,
+"slots": 0,
+"bookings": 0
+},
+{
+"day": "2026-11-18",
+"status": "draft",
+"maxMinutes": 60,
+"slots": 0,
+"bookings": 0
+},
+{
+"day": "2026-11-19",
+"status": "draft",
+"maxMinutes": 60,
+"slots": 0,
+"bookings": 0
+},
+{
+"day": "2026-11-20",
+"status": "draft",
+"maxMinutes": 60,
+"slots": 0,
+"bookings": 0
+},
+{
+"day": "2026-11-21",
+"status": "draft",
+"maxMinutes": 60,
+"slots": 0,
+"bookings": 0
+},
+{
+"day": "2026-11-22",
+"status": "draft",
+"maxMinutes": 60,
+"slots": 0,
+"bookings": 0
+}
+],
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+],
+"shuttlePending": 1,
+"report": "",
+"now": {
+"day": "2026-12-09",
+"min": 1018
+}
+},
+"days": {
+"2026-11-13": {
+"day": "2026-11-13",
+"status": "draft",
+"maxMinutes": 60,
+"fixed": {},
+"slots": [],
+"rows": [],
+"bookings": [],
+"minutes": {},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-14": {
+"day": "2026-11-14",
+"status": "published",
+"maxMinutes": 60,
+"fixed": {},
+"slots": [
+{
+"court": 1,
+"start": 480,
+"type": "first"
+},
+{
+"court": 2,
+"start": 480,
+"type": "first"
+},
+{
+"court": 3,
+"start": 480,
+"type": "first"
+},
+{
+"court": 4,
+"start": 480,
+"type": "first"
+},
+{
+"court": 1,
+"start": 510,
+"type": "open"
+},
+{
+"court": 2,
+"start": 510,
+"type": "open"
+},
+{
+"court": 3,
+"start": 510,
+"type": "open"
+},
+{
+"court": 4,
+"start": 510,
+"type": "open"
+},
+{
+"court": 1,
+"start": 540,
+"type": "open"
+},
+{
+"court": 2,
+"start": 540,
+"type": "open"
+},
+{
+"court": 3,
+"start": 540,
+"type": "open"
+},
+{
+"court": 4,
+"start": 540,
+"type": "open"
+},
+{
+"court": 1,
+"start": 570,
+"type": "open"
+},
+{
+"court": 2,
+"start": 570,
+"type": "open"
+},
+{
+"court": 3,
+"start": 570,
+"type": "open"
+},
+{
+"court": 4,
+"start": 570,
+"type": "open"
+},
+{
+"court": 1,
+"start": 600,
+"type": "open"
+},
+{
+"court": 2,
+"start": 600,
+"type": "open"
+},
+{
+"court": 3,
+"start": 600,
+"type": "open"
+},
+{
+"court": 4,
+"start": 600,
+"type": "open"
+},
+{
+"court": 1,
+"start": 630,
+"type": "open"
+},
+{
+"court": 2,
+"start": 630,
+"type": "open"
+},
+{
+"court": 3,
+"start": 630,
+"type": "open"
+},
+{
+"court": 4,
+"start": 630,
+"type": "open"
+},
+{
+"court": 1,
+"start": 660,
+"type": "open"
+},
+{
+"court": 2,
+"start": 660,
+"type": "open"
+},
+{
+"court": 3,
+"start": 660,
+"type": "open"
+},
+{
+"court": 4,
+"start": 660,
+"type": "match"
+},
+{
+"court": 1,
+"start": 690,
+"type": "open"
+},
+{
+"court": 2,
+"start": 690,
+"type": "open"
+},
+{
+"court": 3,
+"start": 690,
+"type": "open"
+},
+{
+"court": 4,
+"start": 690,
+"type": "match"
+}
+],
+"rows": [
+480,
+510,
+540,
+570,
+600,
+630,
+660,
+690
+],
+"bookings": [
+{
+"id": 1,
+"grp": "g1",
+"court": 1,
+"start": 480,
+"kind": "warmup",
+"p1": {
+"id": 10,
+"name": "Matilde Jorge"
+},
+"p2": null,
+"coach": null,
+"by": {
+"role": "staff"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 2,
+"grp": "g2",
+"court": 2,
+"start": 480,
+"kind": "pair",
+"p1": {
+"id": 11,
+"name": "Sara Errani"
+},
+"p2": {
+"id": 1,
+"name": "Arantxa Rus"
+},
+"coach": null,
+"by": {
+"role": "staff"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"grp": "g3",
+"court": 3,
+"start": 480,
+"kind": "pair",
+"p1": {
+"id": 8,
+"name": "Valentina Ryser"
+},
+"p2": {
+"id": 9,
+"name": "Francisca Jorge"
+},
+"coach": null,
+"by": {
+"role": "player",
+"name": "Valentina Ryser"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 4,
+"grp": "g4",
+"court": 4,
+"start": 480,
+"kind": "warmup",
+"p1": {
+"id": 2,
+"name": "Ella Haavisto"
+},
+"p2": null,
+"coach": "Coach X",
+"by": {
+"role": "player",
+"name": "Ella Haavisto"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"grp": "g5",
+"court": 1,
+"start": 510,
+"kind": "pair",
+"p1": {
+"id": 9,
+"name": "Francisca Jorge"
+},
+"p2": {
+"id": 10,
+"name": "Matilde Jorge"
+},
+"coach": null,
+"by": {
+"role": "staff"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"grp": "g6",
+"court": 2,
+"start": 510,
+"kind": "pair",
+"p1": {
+"id": 10,
+"name": "Matilde Jorge"
+},
+"p2": {
+"id": 11,
+"name": "Sara Errani"
+},
+"coach": null,
+"by": {
+"role": "player",
+"name": "Matilde Jorge"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"grp": "g7",
+"court": 3,
+"start": 510,
+"kind": "pair",
+"p1": {
+"id": 8,
+"name": "Valentina Ryser"
+},
+"p2": {
+"id": 9,
+"name": "Francisca Jorge"
+},
+"coach": null,
+"by": {
+"role": "player",
+"name": "Valentina Ryser"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"grp": "g8",
+"court": 4,
+"start": 510,
+"kind": "warmup",
+"p1": {
+"id": 1,
+"name": "Arantxa Rus"
+},
+"p2": null,
+"coach": null,
+"by": {
+"role": "player",
+"name": "Arantxa Rus"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 9,
+"grp": "g9",
+"court": 1,
+"start": 540,
+"kind": "pair",
+"p1": {
+"id": 6,
+"name": "Dunja Maric"
+},
+"p2": {
+"id": 7,
+"name": "Mia Wainwright"
+},
+"coach": null,
+"by": {
+"role": "player",
+"name": "Dunja Maric"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+}
+],
+"minutes": {
+"1": 60,
+"2": 30,
+"6": 30,
+"7": 30,
+"8": 60,
+"9": 90,
+"10": 60,
+"11": 60
+},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-15": {
+"day": "2026-11-15",
+"status": "published",
+"maxMinutes": 60,
+"fixed": {
+"3": {
+"dur": 60,
+"anchor": 510
+}
+},
+"slots": [
+{
+"court": 1,
+"start": 480,
+"type": "first"
+},
+{
+"court": 2,
+"start": 480,
+"type": "first"
+},
+{
+"court": 3,
+"start": 480,
+"type": "first"
+},
+{
+"court": 4,
+"start": 480,
+"type": "first"
+},
+{
+"court": 1,
+"start": 510,
+"type": "open"
+},
+{
+"court": 2,
+"start": 510,
+"type": "open"
+},
+{
+"court": 3,
+"start": 510,
+"type": "open"
+},
+{
+"court": 4,
+"start": 510,
+"type": "open"
+},
+{
+"court": 1,
+"start": 540,
+"type": "open"
+},
+{
+"court": 2,
+"start": 540,
+"type": "open"
+},
+{
+"court": 3,
+"start": 540,
+"type": "open"
+},
+{
+"court": 4,
+"start": 540,
+"type": "open"
+},
+{
+"court": 1,
+"start": 570,
+"type": "open"
+},
+{
+"court": 2,
+"start": 570,
+"type": "open"
+},
+{
+"court": 3,
+"start": 570,
+"type": "open"
+},
+{
+"court": 4,
+"start": 570,
+"type": "open"
+},
+{
+"court": 1,
+"start": 600,
+"type": "open"
+},
+{
+"court": 2,
+"start": 600,
+"type": "open"
+},
+{
+"court": 3,
+"start": 600,
+"type": "open"
+},
+{
+"court": 4,
+"start": 600,
+"type": "open"
+},
+{
+"court": 1,
+"start": 630,
+"type": "open"
+},
+{
+"court": 2,
+"start": 630,
+"type": "open"
+},
+{
+"court": 3,
+"start": 630,
+"type": "open"
+},
+{
+"court": 4,
+"start": 630,
+"type": "open"
+},
+{
+"court": 1,
+"start": 660,
+"type": "open"
+},
+{
+"court": 2,
+"start": 660,
+"type": "open"
+},
+{
+"court": 3,
+"start": 660,
+"type": "open"
+},
+{
+"court": 4,
+"start": 660,
+"type": "match"
+},
+{
+"court": 1,
+"start": 690,
+"type": "open"
+},
+{
+"court": 2,
+"start": 690,
+"type": "open"
+},
+{
+"court": 3,
+"start": 690,
+"type": "open"
+},
+{
+"court": 4,
+"start": 690,
+"type": "match"
+}
+],
+"rows": [
+480,
+510,
+540,
+570,
+600,
+630,
+660,
+690
+],
+"bookings": [
+{
+"id": 11,
+"grp": "g11",
+"court": 1,
+"start": 480,
+"kind": "pair",
+"p1": {
+"id": 2,
+"name": "Ella Haavisto"
+},
+"p2": {
+"id": 3,
+"name": "Federica Urgesi"
+},
+"coach": null,
+"by": {
+"role": "staff"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 12,
+"grp": "g12",
+"court": 2,
+"start": 480,
+"kind": "warmup",
+"p1": {
+"id": 8,
+"name": "Valentina Ryser"
+},
+"p2": null,
+"coach": null,
+"by": {
+"role": "player",
+"name": "Valentina Ryser"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 13,
+"grp": "g13",
+"court": 3,
+"start": 480,
+"kind": "pair",
+"p1": {
+"id": 10,
+"name": "Matilde Jorge"
+},
+"p2": {
+"id": 11,
+"name": "Sara Errani"
+},
+"coach": null,
+"by": {
+"role": "player",
+"name": "Matilde Jorge"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 14,
+"grp": "g14",
+"court": 4,
+"start": 480,
+"kind": "pair",
+"p1": {
+"id": 9,
+"name": "Francisca Jorge"
+},
+"p2": {
+"id": 10,
+"name": "Matilde Jorge"
+},
+"coach": "Coach X",
+"by": {
+"role": "staff"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 15,
+"grp": "g15",
+"court": 1,
+"start": 510,
+"kind": "pair",
+"p1": {
+"id": 6,
+"name": "Dunja Maric"
+},
+"p2": {
+"id": 7,
+"name": "Mia Wainwright"
+},
+"coach": null,
+"by": {
+"role": "player",
+"name": "Dunja Maric"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 16,
+"grp": "g16",
+"court": 2,
+"start": 510,
+"kind": "pair",
+"p1": {
+"id": 1,
+"name": "Arantxa Rus"
+},
+"p2": {
+"id": 2,
+"name": "Ella Haavisto"
+},
+"coach": null,
+"by": {
+"role": "staff"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 17,
+"grp": "g17",
+"court": 3,
+"start": 510,
+"kind": "pair",
+"p1": {
+"id": 11,
+"name": "Sara Errani"
+},
+"p2": {
+"id": 1,
+"name": "Arantxa Rus"
+},
+"coach": null,
+"by": {
+"role": "staff"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 18,
+"grp": "g18",
+"court": 4,
+"start": 510,
+"kind": "pair",
+"p1": {
+"id": 5,
+"name": "Charo Esquiva Banuls"
+},
+"p2": {
+"id": 6,
+"name": "Dunja Maric"
+},
+"coach": null,
+"by": {
+"role": "staff"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 19,
+"grp": "g19",
+"court": 1,
+"start": 540,
+"kind": "pair",
+"p1": {
+"id": 1,
+"name": "Arantxa Rus"
+},
+"p2": {
+"id": 2,
+"name": "Ella Haavisto"
+},
+"coach": null,
+"by": {
+"role": "player",
+"name": "Arantxa Rus"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+}
+],
+"minutes": {
+"1": 90,
+"2": 90,
+"3": 30,
+"5": 30,
+"6": 60,
+"7": 30,
+"8": 30,
+"9": 30,
+"10": 60,
+"11": 60
+},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-16": {
+"day": "2026-11-16",
+"status": "published",
+"maxMinutes": 30,
+"fixed": {},
+"slots": [
+{
+"court": 1,
+"start": 480,
+"type": "first"
+},
+{
+"court": 2,
+"start": 480,
+"type": "first"
+},
+{
+"court": 3,
+"start": 480,
+"type": "first"
+},
+{
+"court": 4,
+"start": 480,
+"type": "first"
+},
+{
+"court": 1,
+"start": 510,
+"type": "open"
+},
+{
+"court": 2,
+"start": 510,
+"type": "open"
+},
+{
+"court": 3,
+"start": 510,
+"type": "open"
+},
+{
+"court": 4,
+"start": 510,
+"type": "open"
+},
+{
+"court": 1,
+"start": 540,
+"type": "open"
+},
+{
+"court": 2,
+"start": 540,
+"type": "open"
+},
+{
+"court": 3,
+"start": 540,
+"type": "open"
+},
+{
+"court": 4,
+"start": 540,
+"type": "open"
+},
+{
+"court": 1,
+"start": 570,
+"type": "open"
+},
+{
+"court": 2,
+"start": 570,
+"type": "open"
+},
+{
+"court": 3,
+"start": 570,
+"type": "open"
+},
+{
+"court": 4,
+"start": 570,
+"type": "open"
+},
+{
+"court": 1,
+"start": 600,
+"type": "open"
+},
+{
+"court": 2,
+"start": 600,
+"type": "open"
+},
+{
+"court": 3,
+"start": 600,
+"type": "open"
+},
+{
+"court": 4,
+"start": 600,
+"type": "open"
+},
+{
+"court": 1,
+"start": 630,
+"type": "open"
+},
+{
+"court": 2,
+"start": 630,
+"type": "open"
+},
+{
+"court": 3,
+"start": 630,
+"type": "open"
+},
+{
+"court": 4,
+"start": 630,
+"type": "open"
+},
+{
+"court": 1,
+"start": 660,
+"type": "open"
+},
+{
+"court": 2,
+"start": 660,
+"type": "open"
+},
+{
+"court": 3,
+"start": 660,
+"type": "open"
+},
+{
+"court": 4,
+"start": 660,
+"type": "match"
+},
+{
+"court": 1,
+"start": 690,
+"type": "open"
+},
+{
+"court": 2,
+"start": 690,
+"type": "open"
+},
+{
+"court": 3,
+"start": 690,
+"type": "open"
+},
+{
+"court": 4,
+"start": 690,
+"type": "match"
+}
+],
+"rows": [
+480,
+510,
+540,
+570,
+600,
+630,
+660,
+690
+],
+"bookings": [],
+"minutes": {},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-17": {
+"day": "2026-11-17",
+"status": "draft",
+"maxMinutes": 60,
+"fixed": {},
+"slots": [],
+"rows": [],
+"bookings": [],
+"minutes": {},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-18": {
+"day": "2026-11-18",
+"status": "draft",
+"maxMinutes": 60,
+"fixed": {},
+"slots": [],
+"rows": [],
+"bookings": [],
+"minutes": {},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-19": {
+"day": "2026-11-19",
+"status": "draft",
+"maxMinutes": 60,
+"fixed": {},
+"slots": [],
+"rows": [],
+"bookings": [],
+"minutes": {},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-20": {
+"day": "2026-11-20",
+"status": "draft",
+"maxMinutes": 60,
+"fixed": {},
+"slots": [],
+"rows": [],
+"bookings": [],
+"minutes": {},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-21": {
+"day": "2026-11-21",
+"status": "draft",
+"maxMinutes": 60,
+"fixed": {},
+"slots": [],
+"rows": [],
+"bookings": [],
+"minutes": {},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+},
+"2026-11-22": {
+"day": "2026-11-22",
+"status": "draft",
+"maxMinutes": 60,
+"fixed": {},
+"slots": [],
+"rows": [],
+"bookings": [],
+"minutes": {},
+"players": [
+{
+"id": 1,
+"name": "Arantxa Rus",
+"code": "CD0001",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 5,
+"name": "Charo Esquiva Banuls",
+"code": "CD0005",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 6,
+"name": "Dunja Maric",
+"code": "CD0006",
+"active": 1,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 2,
+"name": "Ella Haavisto",
+"code": "CD0002",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"name": "Federica Urgesi",
+"code": "CD0003",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 9,
+"name": "Francisca Jorge",
+"code": "CD0009",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": null
+},
+{
+"id": 12,
+"name": "Inês Murta",
+"code": "CD0012",
+"active": 0,
+"invitedAt": null,
+"firstLogin": null
+},
+{
+"id": 4,
+"name": "Maria Martinez Vaquero",
+"code": "CD0004",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 10,
+"name": "Matilde Jorge",
+"code": "CD0010",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 7,
+"name": "Mia Wainwright",
+"code": "CD0007",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 11,
+"name": "Sara Errani",
+"code": "CD0011",
+"active": 1,
+"invitedAt": "2026-11-15T10:00:00.000Z",
+"firstLogin": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 8,
+"name": "Valentina Ryser",
+"code": "CD0008",
+"active": 1,
+"invitedAt": null,
+"firstLogin": "2026-11-15T10:00:00.000Z"
+}
+]
+}
+},
+"shuttle": {
+"trips": [
+{
+"id": 1,
+"day": "2026-11-14",
+"time": 495,
+"origin": "Hotel Dorisol",
+"dest": "Quinta Magnólia",
+"note": null,
+"seats": 4,
+"used": 4,
+"free": 0,
+"passengers": [
+{
+"id": 1,
+"player": {
+"id": 1,
+"name": "Arantxa Rus"
+},
+"plus": false,
+"by": "player"
+},
+{
+"id": 2,
+"player": {
+"id": 2,
+"name": "Ella Haavisto"
+},
+"plus": true,
+"by": "player"
+},
+{
+"id": "g1-0",
+"player": {
+"id": null,
+"name": "Mãe da Ella"
+},
+"plus": false,
+"by": "staff",
+"guest": true
+}
+]
+},
+{
+"id": 2,
+"day": "2026-11-14",
+"time": 510,
+"origin": "Hotel Dorisol",
+"dest": "Quinta Magnólia",
+"note": "nota",
+"seats": 4,
+"used": 2,
+"free": 2,
+"passengers": [
+{
+"id": 3,
+"player": {
+"id": 3,
+"name": "Federica Urgesi"
+},
+"plus": false,
+"by": "staff"
+},
+{
+"id": "o1",
+"other": 1,
+"kind": "team",
+"ref": 2,
+"player": {
+"id": null,
+"name": "Rui Mota"
+},
+"plus": false,
+"by": "staff"
+}
+]
+},
+{
+"id": 3,
+"day": "2026-11-14",
+"time": 525,
+"origin": "Hotel Dorisol",
+"dest": "Quinta Magnólia",
+"note": null,
+"seats": 6,
+"used": 0,
+"free": 6,
+"passengers": []
+},
+{
+"id": 4,
+"day": "2026-11-15",
+"time": 540,
+"origin": "Hotel Dorisol",
+"dest": "Quinta Magnólia",
+"note": null,
+"seats": 4,
+"used": 2,
+"free": 2,
+"passengers": [
+{
+"id": 4,
+"player": {
+"id": 5,
+"name": "Charo Esquiva Banuls"
+},
+"plus": false,
+"by": "driver"
+},
+{
+"id": "o2",
+"other": 2,
+"kind": "name",
+"ref": null,
+"player": {
+"id": null,
+"name": "Treinador da Arantxa"
+},
+"plus": false,
+"by": "driver"
+}
+]
+},
+{
+"id": 5,
+"day": "2026-11-15",
+"time": 555,
+"origin": "Hotel Dorisol",
+"dest": "Quinta Magnólia",
+"note": null,
+"seats": 4,
+"used": 1,
+"free": 3,
+"passengers": [
+{
+"id": 5,
+"player": {
+"id": 6,
+"name": "Dunja Maric"
+},
+"plus": false,
+"by": "player"
+}
+]
+},
+{
+"id": 6,
+"day": "2026-11-15",
+"time": 570,
+"origin": "Hotel Dorisol",
+"dest": "Quinta Magnólia",
+"note": null,
+"seats": 4,
+"used": 0,
+"free": 4,
+"passengers": []
+}
+],
+"info": {
+"driver": "Cindi Neves",
+"phone": "+351 912 898 858",
+"note": "ligar antes"
+},
+"requests": [
+{
+"id": 2,
+"day": "2026-11-16",
+"time": 700,
+"origin": "Hotel Dorisol",
+"dest": "Quinta Magnólia",
+"plus": false,
+"note": "",
+"status": "pending",
+"reply": "",
+"tripId": null,
+"player": {
+"id": 8,
+"name": "Valentina Ryser"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 1,
+"day": "2026-11-15",
+"time": 600,
+"origin": "Quinta Magnólia",
+"dest": "Hotel Dorisol",
+"plus": true,
+"note": "raquetes",
+"status": "accepted",
+"reply": "ok",
+"tripId": 6,
+"newTime": 570,
+"player": {
+"id": 4,
+"name": "Maria Martinez Vaquero"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 3,
+"day": "2026-11-16",
+"time": 720,
+"origin": "Hotel Dorisol",
+"dest": "Quinta Magnólia",
+"plus": false,
+"note": "",
+"status": "declined",
+"reply": "sem carro",
+"tripId": null,
+"player": {
+"id": 9,
+"name": "Francisca Jorge"
+},
+"createdAt": "2026-11-15T10:00:00.000Z"
+}
+],
+"days": [
+"2026-11-10",
+"2026-11-11",
+"2026-11-12",
+"2026-11-13",
+"2026-11-14",
+"2026-11-15",
+"2026-11-16",
+"2026-11-17",
+"2026-11-18",
+"2026-11-19",
+"2026-11-20",
+"2026-11-21",
+"2026-11-22",
+"2026-11-23",
+"2026-11-24"
+],
+"clashes": [],
+"stops": [
+"Hotel Dorisol",
+"Quinta Magnólia"
+],
+"shuttleDays": [
+{
+"day": "2026-11-10",
+"status": "draft"
+},
+{
+"day": "2026-11-11",
+"status": "draft"
+},
+{
+"day": "2026-11-12",
+"status": "draft"
+},
+{
+"day": "2026-11-13",
+"status": "draft"
+},
+{
+"day": "2026-11-14",
+"status": "published"
+},
+{
+"day": "2026-11-15",
+"status": "published"
+},
+{
+"day": "2026-11-16",
+"status": "draft"
+},
+{
+"day": "2026-11-17",
+"status": "draft"
+},
+{
+"day": "2026-11-18",
+"status": "draft"
+},
+{
+"day": "2026-11-19",
+"status": "draft"
+},
+{
+"day": "2026-11-20",
+"status": "draft"
+},
+{
+"day": "2026-11-21",
+"status": "draft"
+},
+{
+"day": "2026-11-22",
+"status": "draft"
+},
+{
+"day": "2026-11-23",
+"status": "draft"
+},
+{
+"day": "2026-11-24",
+"status": "draft"
+}
+],
+"choices": {
+"team": [
+{
+"id": 6,
+"name": "Ana Leonor Azevedo Correia"
+},
+{
+"id": 3,
+"name": "Cindi Neves"
+},
+{
+"id": 4,
+"name": "Leonor UMa"
+},
+{
+"id": 1,
+"name": "Nuno Bernardino"
+},
+{
+"id": 2,
+"name": "Rui Mota"
+}
+]
+},
+"maxPending": 3,
+"now": {
+"day": "2026-12-09",
+"min": 1018
+}
+},
+"notices": {
+"red": {
+"pt": "Vermelho",
+"en": "Red"
+},
+"blue": {
+"pt": "",
+"en": ""
+},
+"yellow": {
+"pt": "Aviso amarelo",
+"en": "Yellow"
+}
+},
+"photos": {
+"albums": [
+{
+"title": "Dia 1",
+"url": "https://photos.example/1"
+}
+]
+},
+"team": {
+"team": true,
+"areas": [
+"welcome",
+"line",
+"ball",
+"outside",
+"break"
+],
+"peopleAreas": [
+"welcome",
+"line",
+"ball",
+"outside",
+"driver"
+],
+"courtAreas": [
+"line",
+"ball"
+],
+"courts": [
+1,
+2,
+3,
+4
+],
+"grid": {
+"welcome": {
+"from": 540,
+"to": 1080,
+"courts": [],
+"seats": 1,
+"step": 60
+},
+"line": {
+"from": 540,
+"to": 1080,
+"courts": [
+1,
+2
+],
+"seats": 1,
+"step": 60,
+"n": 6
+},
+"ball": {
+"from": 540,
+"to": 1080,
+"courts": [
+1,
+2
+],
+"seats": 3,
+"step": 45
+},
+"outside": {
+"from": 540,
+"to": 1080,
+"courts": [],
+"seats": 2,
+"step": 60
+},
+"break": {
+"from": 720,
+"to": 900,
+"courts": [],
+"seats": 12,
+"step": 60
+},
+"entry": {
+"from": 480,
+"to": 840,
+"courts": [],
+"seats": 12,
+"step": 30
+}
+},
+"days": [
+"2026-11-10",
+"2026-11-11",
+"2026-11-12",
+"2026-11-13",
+"2026-11-14",
+"2026-11-15",
+"2026-11-16",
+"2026-11-17",
+"2026-11-18",
+"2026-11-19",
+"2026-11-20",
+"2026-11-21",
+"2026-11-22",
+"2026-11-23",
+"2026-11-24"
+],
+"now": {
+"day": "2026-12-09",
+"min": 1018
+},
+"code": "PX3LHV",
+"people": [
+{
+"id": 6,
+"name": "Ana Leonor Azevedo Correia",
+"area": "welcome",
+"phone": "+351 900 000 006",
+"active": 1,
+"code": "TP0006",
+"volunteer": 1,
+"shuttle": 0,
+"onlyDay": null
+},
+{
+"id": 3,
+"name": "Cindi Neves",
+"area": "driver",
+"phone": "+351 900 000 003",
+"active": 1,
+"code": "TP0003",
+"volunteer": 0,
+"shuttle": 0,
+"onlyDay": null
+},
+{
+"id": 4,
+"name": "Leonor UMa",
+"area": "ball",
+"phone": "+351 900 000 004",
+"active": 1,
+"code": "TP0004",
+"volunteer": 0,
+"shuttle": 0,
+"onlyDay": "2026-11-16"
+},
+{
+"id": 1,
+"name": "Nuno Bernardino",
+"area": "line",
+"phone": "+351 900 000 001",
+"active": 1,
+"code": "TP0001",
+"volunteer": 0,
+"shuttle": 0,
+"onlyDay": null
+},
+{
+"id": 2,
+"name": "Rui Mota",
+"area": "welcome",
+"phone": "+351 900 000 002",
+"active": 1,
+"code": "TP0002",
+"volunteer": 0,
+"shuttle": 1,
+"onlyDay": null
+},
+{
+"id": 5,
+"name": "Tiago",
+"area": "ball",
+"phone": "+351 900 000 005",
+"active": 0,
+"code": "TP0005",
+"volunteer": 0,
+"shuttle": 0,
+"onlyDay": null
+}
+],
+"avail": [
+{
+"personId": 6,
+"day": "2026-11-14",
+"start": 0,
+"end": 780
+},
+{
+"personId": 6,
+"day": "2026-11-15",
+"start": 780,
+"end": 1440
+}
+],
+"entries": [
+{
+"personId": 2,
+"day": "2026-11-14",
+"time": 480
+},
+{
+"personId": 1,
+"day": "2026-11-14",
+"time": 540
+}
+],
+"shifts": [
+{
+"id": 2,
+"day": "2026-11-14",
+"area": "welcome",
+"personId": 2,
+"start": 480,
+"end": 780,
+"court": null,
+"note": "abre a porta"
+},
+{
+"id": 1,
+"day": "2026-11-14",
+"area": "line",
+"personId": 1,
+"start": 540,
+"end": 720,
+"court": 1,
+"note": ""
+},
+{
+"id": 3,
+"day": "2026-11-15",
+"area": "ball",
+"personId": 4,
+"start": 600,
+"end": 660,
+"court": 2,
+"note": ""
+},
+{
+"id": 4,
+"day": "2026-11-15",
+"area": "break",
+"personId": 4,
+"start": 660,
+"end": 690,
+"court": 0,
+"note": ""
+}
+],
+"cash": [
+{
+"id": 1,
+"day": "2026-11-14",
+"time": 600,
+"personId": 2,
+"kind": "in",
+"totalCents": 15000,
+"note": "abertura",
+"byRole": "team",
+"at": "2026-11-15T10:00:00.000Z"
+},
+{
+"id": 2,
+"day": "2026-11-14",
+"time": 1080,
+"personId": 6,
+"kind": "out",
+"totalCents": 23450,
+"note": "fecho",
+"byRole": "staff",
+"at": "2026-11-15T10:00:00.000Z"
+}
+],
+"pick": {
+"options": [
+"Arantxa Rus",
+"Ella Haavisto",
+"Federica Urgesi"
+],
+"open": false,
+"winner": "Arantxa Rus",
+"orgName": "Luís Jasmins",
+"picks": [
+{
+"id": 1,
+"personId": 1,
+"player": "Arantxa Rus",
+"at": "2026-11-15T10:00:00.000Z",
+"name": "Nuno Bernardino"
+},
+{
+"id": 2,
+"personId": 2,
+"player": "Ella Haavisto",
+"at": "2026-11-15T10:00:00.000Z",
+"name": "Rui Mota"
+}
+],
+"orgPicks": [
+{
+"id": 1,
+"name": "Luís Jasmins",
+"player": "Arantxa Rus",
+"at": "2026-11-15T10:00:00.000Z"
+}
+]
+}
+},
+"feedback": {
+"feedback": true,
+"on": true,
+"items": [
+{
+"role": "player",
+"personId": 1,
+"stars": 5,
+"comment": "Excelente!",
+"at": "2026-11-15T10:00:00.000Z",
+"name": "Arantxa Rus"
+},
+{
+"role": "team",
+"personId": 2,
+"stars": 4,
+"comment": "Bom",
+"at": "2026-11-15T10:00:00.000Z",
+"name": "Rui Mota"
+}
+]
+},
+"acc": {
+"acc": true,
+"items": [
+{
+"id": 5,
+"date": "2026-11-15",
+"amountCents": 5099,
+"category": "Transportes",
+"note": "nota 5",
+"pay": "cash",
+"finesCents": 0,
+"hasFile": true
+},
+{
+"id": 4,
+"date": "2026-11-14",
+"amountCents": 4099,
+"category": "Transportes",
+"note": "nota 4",
+"pay": "transfer",
+"finesCents": 0,
+"hasFile": false
+},
+{
+"id": 3,
+"date": "2026-11-13",
+"amountCents": 3099,
+"category": "Transportes",
+"note": "nota 3",
+"pay": "cash",
+"finesCents": 0,
+"hasFile": true
+},
+{
+"id": 2,
+"date": "2026-11-12",
+"amountCents": 2099,
+"category": "Prémios",
+"note": "nota 2",
+"pay": "transfer",
+"finesCents": 0,
+"hasFile": true
+},
+{
+"id": 1,
+"date": "2026-11-11",
+"amountCents": 1099,
+"category": "Prémios",
+"note": "nota 1",
+"pay": "cash",
+"finesCents": 4500,
+"hasFile": true
+}
+],
+"cash": {
+"inCents": 500000,
+"note": "Turismo",
+"spentCents": 9297,
+"leftCents": 490703,
+"transferCents": 6198,
+"unknownCents": 0,
+"unknownN": 0
+},
+"fines": {
+"cents": 4500,
+"n": 1
+},
+"categories": [
+"Alojamento",
+"Alimentação",
+"Material de desgaste rápido",
+"Transportes",
+"Arbitragem",
+"Staff",
+"Prémios",
+"Comunicação e imagem",
+"Outros"
+]
+},
+"files": {}
+}

@@ -1,0 +1,21 @@
+{
+  "name": "mlo-reservas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reservas de campos de treino — Madeira Ladies Open 2026 (Quinta Magnólia, Funchal). Desenvolvido por LPJSPORTS.PT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

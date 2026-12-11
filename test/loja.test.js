@@ -1,0 +1,224 @@
+// Loja da página inicial: escolher um plano, pagar (Stripe ou demonstração) e receber o torneio com os módulos do plano.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { doSql } from '../worker/sql-do.js';
+import { makeTorneio } from '../server/torneio.js';
+import { makePlataforma } from '../server/plataforma.js';
+import { assinaturaStripeValida, slugDe } from '../server/loja.js';
+import { PLANOS } from '../server/planos.js';
+import { setNowOverride } from '../server/time.js';
+
+function fakeStorage() {
+  const db = new DatabaseSync(':memory:');
+  return {
+    sql: { exec(q, ...a) { const st = db.prepare(q); const rows = /^\s*(SELECT|WITH)/i.test(q) || /RETURNING/i.test(q) ? st.all(...a) : (st.run(...a), []); return { toArray: () => rows }; } },
+    transactionSync(fn) { db.exec('BEGIN'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } },
+  };
+}
+
+function mundo(loja) {
+  const dos = new Map();
+  const torneioDO = (nome) => {
+    if (!dos.has(nome)) dos.set(nome, makeTorneio({ sql: doSql(fakeStorage()), slug: nome.replace(/^t:/, ''), legacy: false }));
+    return dos.get(nome);
+  };
+  const plat = makePlataforma({
+    sql: doSql(fakeStorage()), adminCode: 'GESTOR-LUIS', loja,
+    torneio: (slug, method, path, body) => torneioDO(`t:${slug}`).handle(new Request(`https://interno${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })),
+  });
+  const call = async (handler, method, path, body, token, headers = {}, raw = null) => {
+    const r = await handler(new Request(`https://desk.example${path}`, {
+      method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
+      body: raw ?? (body ? JSON.stringify(body) : undefined),
+    }));
+    return { ...(await r.json().catch(() => ({}))), status: r.status };
+  };
+  return {
+    p: (method, path, body, token, headers, raw) => call((r) => plat.handle(r), method, path, body, token, headers, raw),
+    t: (slug, method, path, body, token) => call((r) => torneioDO(`t:${slug}`).handle(r), method, path, body, token),
+  };
+}
+
+const PEDIDO = { plan: 'pro', club: 'Clube de Ténis do Funchal', name: 'Funchal Open 2027', email: 'Org@Clube.pt', from: '2027-03-10', to: '2027-03-14', courts: 6, lang: 'pt' };
+const q = (url) => Object.fromEntries(new URL(url, 'https://desk.example').searchParams);
+
+test('planos: três, com preços e módulos; endereço a partir do nome', async () => {
+  const w = mundo({ demo: true });
+  const r = await w.p('GET', '/api/loja/planos');
+  assert.equal(r.pagamento, 'demo');
+  assert.deepEqual(r.planos.map((x) => x.id), ['starter', 'pro', 'business']);
+  assert.deepEqual(r.planos.map((x) => x.price), PLANOS.map((x) => x.price));
+  assert.equal(slugDe('Ténis Açores Open 2027!'), 'tenis-acores-open-2027');
+  assert.equal(slugDe('A'), 'torneio-a');
+});
+
+test('sem Stripe nem demonstração a loja não aceita pedidos', async () => {
+  const w = mundo({});
+  assert.equal((await w.p('POST', '/api/loja/checkout', PEDIDO)).error.code, 'loja_fechada');
+});
+
+test('demonstração: pedido → pagamento simulado → torneio criado com os módulos do plano e código do diretor', async () => {
+  setNowOverride('2027-03-01T08:00');
+  const w = mundo({ demo: true });
+  // validações antes de pagar
+  assert.equal((await w.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'gold' })).error.code, 'loja_plano');
+  assert.equal((await w.p('POST', '/api/loja/checkout', { ...PEDIDO, email: 'x' })).error.code, 'loja_email');
+  assert.equal((await w.p('POST', '/api/loja/checkout', { ...PEDIDO, courts: 9 })).error.code, 'loja_campos');
+  assert.equal((await w.p('POST', '/api/loja/checkout', { ...PEDIDO, to: '2027-03-01' })).error.code, 'cfg_days');
+  assert.equal((await w.p('POST', '/api/loja/checkout', { ...PEDIDO, name: '' })).error.code, 'cfg_name');
+
+  const c = await w.p('POST', '/api/loja/checkout', PEDIDO);
+  assert.equal(c.status, 201);
+  const { pedido, k } = q(c.url);
+  // sem a chave do pedido não se vê nada
+  assert.equal((await w.p('GET', `/api/loja/pedidos/${pedido}?k=errada`)).status, 404);
+  const antes = await w.p('GET', `/api/loja/pedidos/${pedido}?k=${encodeURIComponent(k)}`);
+  assert.equal(antes.status, 200);
+  assert.equal(antes.code, undefined);
+
+  const s = await w.p('POST', `/api/loja/pedidos/${pedido}/simular`, { k });
+  assert.equal(s.status, 200);
+  assert.equal(s.slug, 'funchal-open-2027');
+  assert.match(s.code, /^DIR-[A-Z2-9]{8}$/);
+  assert.equal(s.links.staff, '/t/funchal-open-2027/staff');
+  assert.equal(s.links.team, '/t/funchal-open-2027/equipa');
+  // pagar outra vez não cria outro torneio
+  const s2 = await w.p('POST', `/api/loja/pedidos/${pedido}/simular`, { k });
+  assert.equal(s2.slug, 'funchal-open-2027');
+  assert.equal(s2.code, s.code);
+
+  // o torneio existe, com os módulos do Pro e o diretor entra com o código
+  const cf = await w.t('funchal-open-2027', 'GET', '/api/config');
+  assert.equal(cf.torneio.name, 'Funchal Open 2027');
+  assert.deepEqual(cf.courts, [1, 2, 3, 4, 5, 6]);
+  const mods = cf.torneio.modules;
+  for (const k2 of ['campos', 'avisos', 'fotos', 'equipa', 'shuttle', 'caixa', 'desafio', 'sugestoes']) assert.equal(mods[k2], true, k2);
+  assert.equal(mods.contas, false);
+  assert.equal(mods.comp, false);
+  assert.ok((await w.t('funchal-open-2027', 'POST', '/api/staff/login', { code: s.code })).token);
+
+  // o mesmo nome noutra compra fica com outro endereço
+  const c2 = await w.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'starter', courts: 2 });
+  const s3 = await w.p('POST', `/api/loja/pedidos/${q(c2.url).pedido}/simular`, { k: q(c2.url).k });
+  assert.equal(s3.slug, 'funchal-open-2027-2');
+  const m3 = (await w.t('funchal-open-2027-2', 'GET', '/api/config')).torneio.modules;
+  assert.deepEqual(Object.keys(m3).filter((x) => m3[x]).sort(), ['avisos', 'campos', 'fotos']);
+  assert.equal(s3.links.team, undefined);
+
+  // Business social: competição ligada
+  const c3 = await w.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'business', kind: 'social', name: 'Social de Níveis', courts: 10 });
+  const s4 = await w.p('POST', `/api/loja/pedidos/${q(c3.url).pedido}/simular`, { k: q(c3.url).k });
+  const m4 = (await w.t(s4.slug, 'GET', '/api/config')).torneio;
+  assert.equal(m4.kind, 'social');
+  assert.equal(m4.modules.comp, true);
+  assert.equal(m4.modules.contas, true);
+  assert.equal(s4.links.prova, `/t/${s4.slug}/prova`);
+
+  // o gestor vê os pedidos (sem códigos) e os torneios na lista
+  const g = (await w.p('POST', '/api/gestor/login', { code: 'GESTOR-LUIS' })).token;
+  const ped = await w.p('GET', '/api/gestor/pedidos', null, g);
+  assert.equal(ped.pedidos.length, 3);
+  assert.ok(ped.pedidos.every((x) => x.status === 'criado' && !('code' in x) && !('token' in x)));
+  assert.equal((await w.p('GET', '/api/gestor/torneios', null, g)).torneios.length, 3);
+  assert.equal((await w.p('GET', '/api/gestor/pedidos')).status, 401);
+  setNowOverride(null);
+});
+
+test('Stripe: sessão de checkout, regresso à página e aviso assinado criam o torneio uma só vez', async () => {
+  setNowOverride('2027-03-01T08:00');
+  const chamadas = [];
+  let pago = false;
+  const fetchImpl = async (url, init) => {
+    chamadas.push({ url, init });
+    if (init.method === 'POST' && url.endsWith('/checkout/sessions')) return new Response(JSON.stringify({ id: 'cs_test_123', url: 'https://checkout.stripe.com/c/pay/cs_test_123' }), { status: 200 });
+    if (init.method === 'GET' && url.endsWith('/checkout/sessions/cs_test_123')) return new Response(JSON.stringify({ id: 'cs_test_123', payment_status: pago ? 'paid' : 'unpaid' }), { status: 200 });
+    return new Response('{}', { status: 404 });
+  };
+  const w = mundo({ stripeKey: 'sk_test_x', webhookSecret: 'whsec_teste', fetchImpl });
+  assert.equal((await w.p('GET', '/api/loja/planos')).pagamento, 'stripe');
+  const c = await w.p('POST', '/api/loja/checkout', PEDIDO);
+  assert.equal(c.url, 'https://checkout.stripe.com/c/pay/cs_test_123');
+  const corpo = new URLSearchParams(chamadas[0].init.body);
+  assert.equal(corpo.get('mode'), 'payment');
+  assert.equal(corpo.get('line_items[0][price_data][currency]'), 'eur');
+  assert.equal(corpo.get('line_items[0][price_data][unit_amount]'), '44900');
+  assert.equal(corpo.get('customer_email'), 'org@clube.pt');
+  const id = corpo.get('metadata[pedido]');
+  const { k } = q(corpo.get('success_url'));
+  // simular não existe com Stripe
+  assert.equal((await w.p('POST', `/api/loja/pedidos/${id}/simular`, { k })).error.code, 'loja_sem_demo');
+  // ainda sem pagar
+  assert.equal((await w.p('GET', `/api/loja/pedidos/${id}?k=${encodeURIComponent(k)}`)).status, 200);
+  assert.equal((await w.p('GET', `/api/loja/pedidos/${id}?k=${encodeURIComponent(k)}`)).slug, undefined);
+
+  // aviso com assinatura errada é recusado
+  const ev = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_test_123', metadata: { pedido: id }, payment_status: 'paid' } } });
+  const bad = await w.p('POST', '/api/loja/webhook', null, null, { 'Stripe-Signature': `t=${Math.floor(Date.now() / 1000)},v1=00` }, ev);
+  assert.equal(bad.status, 400);
+  // aviso certo: cria o torneio
+  const t = Math.floor(Date.now() / 1000);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode('whsec_teste'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${t}.${ev}`))), (b) => b.toString(16).padStart(2, '0')).join('');
+  assert.equal(await assinaturaStripeValida(ev, `t=${t},v1=${sig}`, 'whsec_teste'), true);
+  assert.equal(await assinaturaStripeValida(ev, `t=${t - 1000},v1=${sig}`, 'whsec_teste'), false);
+  const ok = await w.p('POST', '/api/loja/webhook', null, null, { 'Stripe-Signature': `t=${t},v1=${sig}` }, ev);
+  assert.equal(ok.status, 200);
+  pago = true;
+  const st = await w.p('GET', `/api/loja/pedidos/${id}?k=${encodeURIComponent(k)}`);
+  assert.equal(st.status, 200);
+  assert.equal(st.slug, 'funchal-open-2027');
+  assert.match(st.code, /^DIR-/);
+  // aviso repetido: nada muda
+  await w.p('POST', '/api/loja/webhook', null, null, { 'Stripe-Signature': `t=${t},v1=${sig}` }, ev);
+  const g = (await w.p('POST', '/api/gestor/login', { code: 'GESTOR-LUIS' })).token;
+  assert.equal((await w.p('GET', '/api/gestor/torneios', null, g)).torneios.length, 1);
+  setNowOverride(null);
+});
+
+test('Stripe: quem volta da página de pagamento antes do aviso recebe o torneio na mesma', async () => {
+  setNowOverride('2027-03-01T08:00');
+  const fetchImpl = async (url, init) => (init.method === 'POST'
+    ? new Response(JSON.stringify({ id: 'cs_test_9', url: 'https://checkout.stripe.com/x' }), { status: 200 })
+    : new Response(JSON.stringify({ id: 'cs_test_9', payment_status: 'paid' }), { status: 200 }));
+  let corpo;
+  const w = mundo({ stripeKey: 'sk_test_x', fetchImpl: async (u, i) => { if (i.method === 'POST') corpo = new URLSearchParams(i.body); return fetchImpl(u, i); } });
+  await w.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'starter', courts: 3 });
+  const { pedido, k } = q(corpo.get('success_url'));
+  const st = await w.p('GET', `/api/loja/pedidos/${pedido}?k=${encodeURIComponent(k)}`);
+  assert.equal(st.slug, 'funchal-open-2027');
+  assert.equal(st.planName, 'Starter');
+  setNowOverride(null);
+});
+
+test('Custom: o cliente escolhe os módulos, o preço é calculado no servidor e o torneio fica só com esses', async () => {
+  setNowOverride('2027-03-01T08:00');
+  let corpo;
+  const fetchImpl = async (u, i) => { corpo = new URLSearchParams(i.body); return new Response(JSON.stringify({ id: 'cs_test_c', url: 'https://checkout.stripe.com/c' }), { status: 200 }); };
+  const w = mundo({ stripeKey: 'sk_test_x', fetchImpl });
+  const pl = await w.p('GET', '/api/loja/planos');
+  assert.equal(pl.custom.id, 'custom');
+  // sem módulos nem competição não há torneio
+  assert.equal((await w.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'custom', modules: [] })).error.code, 'loja_modulos');
+  // preço do browser é ignorado; caixa traz a equipa
+  await w.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'custom', courts: 12, modules: ['campos', 'caixa', 'inventado'], price: 1 });
+  assert.equal(corpo.get('line_items[0][price_data][unit_amount]'), String(9900 + 6000 + 3000 + 6000));
+  assert.equal(corpo.get('metadata[plan]'), 'custom');
+  setNowOverride(null);
+});
+
+test('Custom em demonstração: torneio social só com a competição e os módulos escolhidos', async () => {
+  setNowOverride('2027-03-01T08:00');
+  const w = mundo({ demo: true });
+  const c = await w.p('POST', '/api/loja/checkout', { ...PEDIDO, plan: 'custom', kind: 'social', name: 'Social Custom', modules: { avisos: true, fotos: false } });
+  assert.equal(c.status, 201);
+  const s = await w.p('POST', `/api/loja/pedidos/${q(c.url).pedido}/simular`, { k: q(c.url).k });
+  assert.equal(s.planName, 'Custom');
+  assert.equal(s.amount, 9900 + 2000 + 15000);
+  const m = (await w.t(s.slug, 'GET', '/api/config')).torneio;
+  assert.equal(m.kind, 'social');
+  assert.deepEqual(Object.keys(m.modules).filter((x) => m.modules[x]).sort(), ['avisos', 'comp']);
+  assert.equal(s.links.team, undefined);
+  assert.equal(s.links.prova, `/t/${s.slug}/prova`);
+  setNowOverride(null);
+});
