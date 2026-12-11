@@ -26,4 +26,12 @@ await esbuild.build({
   nodePaths: ['/opt/npm-tools/node_modules'],
   legalComments: 'none',
 });
+// index.html pede app.js e app.css com a marca do conteúdo (?v=…): cada versão nova chega logo a todos os browsers
+const { createHash } = await import('node:crypto');
+const fs = await import('node:fs');
+const marca = (f) => createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+const html = fs.readFileSync('public/index.html', 'utf8')
+  .replace(/href="\/app\.css(\?v=[0-9a-f]+)?"/, `href="/app.css?v=${marca('public/app.css')}"`)
+  .replace(/src="\/app\.js(\?v=[0-9a-f]+)?"/, `src="/app.js?v=${marca('public/app.js')}"`);
+fs.writeFileSync('public/index.html', html);
 console.log('public/app.js e public/faturas-pdf.js gerados');

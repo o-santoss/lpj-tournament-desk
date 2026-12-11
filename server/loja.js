@@ -40,7 +40,7 @@ export const customPublico = () => ({ ...CUSTOM, currency: 'eur' });
 export const marcaPublica = () => ({ ...MARCA, fundos: FUNDOS, cores: CORES });
 // Logótipo do clube: imagem PNG, JPEG ou WebP em «data:» (o browser já a reduz), até ~300 KB
 const LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
-const LOGO_MAX = 420_000;
+const LOGO_MAX = 960_000;
 
 // Corpo «x-www-form-urlencoded» com chaves encaixadas, como a API do Stripe pede
 function form(obj, prefix = '', out = new URLSearchParams()) {
@@ -185,7 +185,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
 
     if (m === 'POST' && p === '/api/loja/checkout') {
       if (modo === 'off') return refuse(503, 'loja_fechada');
-      const b = await body(request, 600_000);
+      const b = await body(request, 1_200_000);
       if (!b) return refuse(400, 'bad_json');
       // Identidade do clube (opção): cor de destaque, fundo e logótipo
       let brand = null;

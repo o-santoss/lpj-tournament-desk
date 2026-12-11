@@ -32,15 +32,28 @@ export function applyBrand(brand, el = document.documentElement) {
   return true;
 }
 
-// Logótipo: o browser reduz a imagem antes de a enviar (o servidor aceita até ~400 KB em texto). Tenta PNG
+// Logótipo: se o ficheiro PNG/JPG/WebP já é pequeno (até ~690 KB), vai tal como está, sem passar pelo canvas (o
+// Safari junta «ruído» anti-rastreio às imagens lidas do canvas, o que as faz crescer muito). Senão, o browser
+// reduz a imagem antes de a enviar (o servidor aceita até ~950 KB em texto). Tenta PNG
 // (mantém o fundo transparente) em tamanhos cada vez mais pequenos; WebP só se o browser o souber gerar (o Safari
 // devolve PNG quando se pede WebP); JPEG só em último caso. Aceita PNG, JPG, WebP, SVG e GIF de qualquer tamanho.
 const LOGO_TIPOS = /^image\/(png|jpeg|webp|svg\+xml|gif)$/;
 export const LOGO_ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml,image/gif';
-const LOGO_LIMITE = 400_000;
+const LOGO_LIMITE = 940_000;
+const DIRETO = /^image\/(png|jpeg|webp)$/;
+const lerTal = (file) => new Promise((ok, falha) => { const r = new FileReader(); r.onload = () => ok(String(r.result || '')); r.onerror = falha; r.readAsDataURL(file); });
 export function lerLogo(file) {
   return new Promise((resolve, reject) => {
     if (!file || !LOGO_TIPOS.test(file.type || '')) { reject({ code: 'loja_marca_logo' }); return; }
+    if (DIRETO.test(file.type) && file.size <= 690_000) {
+      lerTal(file).then((d) => {
+        if (d.startsWith(`data:${file.type};base64,`) && d.length <= LOGO_LIMITE) resolve(d);
+        else reduzir();
+      }, reduzir);
+      return;
+    }
+    reduzir();
+    function reduzir() {
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
@@ -71,5 +84,6 @@ export function lerLogo(file) {
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject({ code: 'loja_marca_logo' }); };
     img.src = url;
+    }
   });
 }

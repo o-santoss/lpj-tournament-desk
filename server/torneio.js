@@ -152,7 +152,7 @@ export function makeTorneio({ sql, slug, legacy = false, staffCode = null, seed 
   // Logótipo do clube: imagem PNG/JPG/WebP em data URL, até ~420 KB; fica numa definição à parte da configuração
   function guardarLogo(logo, quem) {
     const v = String(logo || '');
-    if (v.length > 420_000 || !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(v)) return false;
+    if (v.length > 960_000 || !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(v)) return false;
     setSetting(sql, 't_logo', v);
     current = { ...current, brand: { ...current.brand, logo: true } };
     setSetting(sql, 't_config', JSON.stringify(current));
