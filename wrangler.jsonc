@@ -1,19 +1,22 @@
 {
-  // LPJ Tournament Desk (Cloudflare, plano grátis). Cada torneio tem a sua base de dados (Durable Object «Reservas»);
-  // a lista de torneios e o gestor da plataforma ficam no «Plataforma».
-  // Sem --env: o worker de sempre do Madeira Ladies Open 2026 (endereços sem /t/ vão para o MLO).
-  // --env teste: plataforma de teste, sem torneio por omissão e sem dados do MLO.
-  "name": "mlo-reservas",
+  // LPJ Tournament Desk (Cloudflare, plano grátis) — worker «lpj-tournament-desk» na conta da Cloudflare do Afonso.
+  // Cada torneio tem a sua base de dados (Durable Object «Reservas»); a lista de torneios, o gestor da plataforma e a
+  // loja ficam no «Plataforma». Sem torneio por omissão: «/» é a página dos planos.
+  // Publicar: npx wrangler deploy (a Cloudflare faz isto sozinha em cada push para «main»).
+  "name": "lpj-tournament-desk",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_als"],
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": true
   },
-  "vars": { "DEFAULT_TOURNAMENT": "mlo-2026" },
+  // CHECKOUT_DEMO: a loja aceita um pagamento de demonstração (sem Stripe). Tirar quando houver STRIPE_SECRET_KEY.
+  "vars": { "CHECKOUT_DEMO": "1" },
   "durable_objects": {
     "bindings": [{ "name": "RESERVAS", "class_name": "Reservas" }, { "name": "PLATAFORMA", "class_name": "Plataforma" }]
   },
@@ -21,20 +24,5 @@
     { "tag": "v1", "new_sqlite_classes": ["Reservas"] },
     { "tag": "v2", "new_sqlite_classes": ["Plataforma"] }
   ],
-  "observability": { "enabled": true },
-  "env": {
-    "teste": {
-      "name": "lpj-tournament-desk-teste",
-      // CHECKOUT_DEMO: a loja da página inicial aceita um pagamento de demonstração (sem Stripe). Tirar quando houver
-      // STRIPE_SECRET_KEY; nunca no worker do MLO.
-      "vars": { "CHECKOUT_DEMO": "1" },
-      "durable_objects": {
-        "bindings": [{ "name": "RESERVAS", "class_name": "Reservas" }, { "name": "PLATAFORMA", "class_name": "Plataforma" }]
-      },
-      "migrations": [
-        { "tag": "v1", "new_sqlite_classes": ["Reservas"] },
-        { "tag": "v2", "new_sqlite_classes": ["Plataforma"] }
-      ]
-    }
-  }
+  "observability": { "enabled": true }
 }
