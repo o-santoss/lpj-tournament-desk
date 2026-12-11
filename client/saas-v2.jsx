@@ -2,7 +2,7 @@
 //   /?checkout=<plano>        dados do torneio → pagamento no Stripe (ou de demonstração, em ensaios)
 //   /?pedido=<id>&k=<chave>   regresso do pagamento: espera pela confirmação e mostra os acessos ao torneio criado
 import { useEffect, useState } from 'react';
-import { plano, PLANOS, CUSTOM, custom, MARCA, FUNDOS, CORES, marcaPreco } from '../server/planos.js';
+import { plano, PLANOS, CUSTOM, MARCA, FUNDOS, CORES, marcaPreco, planoDoPedido, TIPO, DURACAO } from '../server/planos.js';
 import { brandVars, lerLogo, LOGO_ACCEPT } from './marca.js';
 import { SaasNav, euro } from './saas-v3.jsx';
 import { contaToken, contaApi } from './conta.jsx';
@@ -43,6 +43,20 @@ function MarcaPreview({ brand, logo, nome, pt }) {
   </div>;
 }
 
+// Resumo do preço: base, duração (pelas datas), tipo de torneio e identidade do clube
+function ResumoPreco({ plan, brandOn, precoMarca, total, lang, t }) {
+  const d = plan.duracao;
+  const fator = (DURACAO.find((x) => x.id === d) || { fator: 1 }).fator;
+  const pct = (f) => (f > 1 ? `+${Math.round((f - 1) * 100)}%` : `−${Math.round((1 - f) * 100)}%`);
+  return <div className="checkout-preco" aria-live="polite">
+    <p><span>{t(`Preço base · ${plan.name}`, `Base price · ${plan.name}`)}<small>{t('torneio profissional de 4 a 7 dias', 'professional tournament, 4 to 7 days')}</small></span><b>{euro(plan.basePrice, lang)}</b></p>
+    <p><span>{t('Duração', 'Duration')}<small>{plan.dias ? t(`${plan.dias} ${plan.dias === 1 ? 'dia' : 'dias'}`, `${plan.dias} ${plan.dias === 1 ? 'day' : 'days'}`) : t('escolhe as datas acima', 'pick the dates above')}</small></span><b>{fator === 1 ? t('incluída', 'included') : pct(fator)}</b></p>
+    {plan.kind === 'social' ? <p><span>{t('Torneio social', 'Social tournament')}<small>{t('mais barato do que o profissional', 'cheaper than professional')}</small></span><b>{pct(TIPO.social.fator)}</b></p> : null}
+    {brandOn ? <p><span>{t('Identidade do clube', 'Club identity')}</span><b>{precoMarca ? `+${euro(precoMarca, lang)}` : t('incluída', 'included')}</b></p> : null}
+    <p className="checkout-preco__total"><span>{t('Total', 'Total')}</span><strong>{euro(total, lang)}</strong></p>
+  </div>;
+}
+
 function Checkout({ lang, setLang }) {
   const pt = lang === 'pt'; const t = (a, b) => pt ? a : b;
   const pedido = String(new URLSearchParams(location.search).get('checkout') || '').toLowerCase();
@@ -54,7 +68,8 @@ function Checkout({ lang, setLang }) {
   const [data, setData] = useState({ club: '', name: (qp.get('nome') || '').slice(0, 80), venue: '', from: '', to: '', courts: Math.min(4, fixo.maxCourts), kind: fixo.kinds.includes(qp.get('tipo')) ? qp.get('tipo') : fixo.kinds[0], email: '' });
   const [mods, setMods] = useState(qp.has('mods') ? doUrl : ['campos', 'avisos', 'fotos']);
   // Custom: o preço mostrado é só uma previsão; o servidor volta a calcular (server/planos.js)
-  const plan = isCustom ? { ...CUSTOM, price: custom(mods, data.kind).price } : fixo;
+  // preço: plano (ou módulos do Custom) × duração das datas × tipo; o servidor volta a calcular (server/planos.js)
+  const plan = planoDoPedido(isCustom ? 'custom' : fixo.id, { modules: mods, kind: data.kind, from: data.from, to: data.to });
   const temEquipa = mods.includes('caixa') || mods.includes('desafio');
   const toggle = (id) => setMods(mods.includes(id) ? mods.filter((x) => x !== id) : [...mods, id]);
   // Identidade do clube (opção premium)
@@ -101,7 +116,7 @@ function Checkout({ lang, setLang }) {
   }
   return <div className="saas-page"><SaasNav lang={lang} setLang={setLang} /><main className="checkout-wrap"><section className="checkout-card">
     <a className="link" href="/#plans">← {t('Voltar aos planos', 'Back to plans')}</a>
-    <p className="saas-kicker">{plan.name} · {isCustom ? `${t('desde', 'from')} ${euro(CUSTOM.base, lang)}` : `${euro(plan.price, lang)} ${t('por torneio', 'per tournament')}`}</p>
+    <p className="saas-kicker">{plan.name} · {isCustom ? `${t('desde', 'from')} ${euro(CUSTOM.base, lang)}` : `${euro(fixo.price, lang)} ${t('por torneio de 4 a 7 dias', 'per 4 to 7-day tournament')}`}</p>
     <h1>{t('Cria o teu torneio', 'Create your tournament')}</h1>
     <ul className="checkout-feats">{(pt ? plan.pt : plan.en).map((x) => <li key={x}>{x}</li>)}</ul>
     <form onSubmit={submit}>
@@ -124,7 +139,6 @@ function Checkout({ lang, setLang }) {
           return <label key={x.id} className="checkout-mod"><input type="checkbox" checked={forcado || mods.includes(x.id)} disabled={forcado} onChange={() => toggle(x.id)} /><span>{pt ? x.pt : x.en}</span><b>+{euro(x.price, lang)}</b></label>;
         })}
         {data.kind === 'social' ? <label className="checkout-mod"><input type="checkbox" checked disabled /><span>{pt ? CUSTOM.social.pt : CUSTOM.social.en}</span><b>+{euro(CUSTOM.social.price, lang)}</b></label> : null}
-        <p className="checkout-total"><span>{t('Total', 'Total')}</span><strong>{euro(total, lang)}</strong></p>
       </fieldset> : null}
       <fieldset className={`checkout-mods marca${brandOn ? ' marca--on' : ''}`}>
         <legend>{t('Premium', 'Premium')}</legend>
@@ -138,8 +152,8 @@ function Checkout({ lang, setLang }) {
           </div>
           <MarcaPreview brand={brand} logo={logo} nome={data.name} pt={pt} />
         </div> : null}
-        {!isCustom && brandOn ? <p className="checkout-total"><span>{t('Total', 'Total')}</span><strong>{euro(total, lang)}</strong></p> : null}
       </fieldset>
+      <ResumoPreco plan={plan} brandOn={brandOn} precoMarca={precoMarca} total={total} lang={lang} t={t} />
       {conta ? <label className="field"><span>{t('Conta do clube', 'Club account')}</span><input type="email" value={conta.email} readOnly /><small className="muted">{t('O torneio fica nesta conta.', 'The tournament goes into this account.')} <a href="/conta">{t('Mudar de conta', 'Switch account')}</a></small></label>
         : <label className="field"><span>{t('Email da organização', 'Organisation email')}</span><input required type="email" maxLength={120} placeholder="email@clube.pt" {...change('email')} /><small className="muted">{t('É a conta do clube: os torneios, os pagamentos e os acessos ficam guardados neste email. Já compraste antes?', 'This is your club account: tournaments, payments and access are kept under this email. Bought before?')} <a href="/conta">{t('Entrar', 'Sign in')}</a></small></label>}
       {msg ? <p className="checkout-err" role="alert">{msg}</p> : null}

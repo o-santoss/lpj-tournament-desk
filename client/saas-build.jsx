@@ -3,7 +3,7 @@
 // com tudo já escolhido (/?checkout=custom&mods=…&tipo=…&marca=1&nome=…). Preços: server/planos.js (o servidor volta
 // a calcular tudo no checkout).
 import { useEffect, useRef, useState } from 'react';
-import { PLANOS, CUSTOM, custom, marcaPreco } from '../server/planos.js';
+import { PLANOS, CUSTOM, custom, marcaPreco, DURACAO, TIPO, precoFinal } from '../server/planos.js';
 
 const ICONE = { campos: '🎾', avisos: '📣', fotos: '📸', equipa: '👥', shuttle: '🚐', caixa: '💶', desafio: '🎯', sugestoes: '⭐', contas: '🧾' };
 const CURTO = {
@@ -33,9 +33,9 @@ function useContador(alvo) {
   return v;
 }
 
-export default function LpBuild({ lang, euro }) {
+// dur e kind (duração e tipo) vêm da página: são os mesmos que nos planos
+export default function LpBuild({ lang, euro, dur, setDur, kind, setKind }) {
   const pt = lang === 'pt'; const t = (a, b) => (pt ? a : b);
-  const [kind, setKind] = useState('pro');
   const [mods, setMods] = useState(['campos', 'avisos', 'fotos']);
   const [marca, setMarca] = useState(false);
   const [nome, setNome] = useState('');
@@ -44,12 +44,13 @@ export default function LpBuild({ lang, euro }) {
   const toggle = (id) => setMods(mods.includes(id) ? mods.filter((x) => x !== id) : [...mods, id]);
   const preset = (p) => { setKind(p.kind); setMods(p.mods); };
   const c = custom(efetivos, kind);
-  const total = c.price + (marca ? marcaPreco('custom') : 0);
+  const D = DURACAO.find((x) => x.id === dur) || DURACAO[1];
+  const total = precoFinal(c.price, D.ate, kind) + (marca ? marcaPreco('custom') : 0);
   const mostrado = useContador(total);
   // um plano fixo que já tenha tudo isto e saia mais barato
   const melhor = PLANOS
     .filter((p) => p.kinds.includes(kind) && efetivos.every((m) => p.modules[m]))
-    .map((p) => ({ ...p, total: p.price + (marca ? marcaPreco(p.id) : 0) }))
+    .map((p) => ({ ...p, total: precoFinal(p.price, D.ate, kind) + (marca ? marcaPreco(p.id) : 0) }))
     .filter((p) => p.total < total)
     .sort((a, b) => a.total - b.total)[0];
   const qs = new URLSearchParams({ checkout: 'custom', mods: efetivos.join(','), tipo: kind, ...(marca ? { marca: '1' } : {}), ...(nome.trim() ? { nome: nome.trim() } : {}) });
@@ -60,8 +61,8 @@ export default function LpBuild({ lang, euro }) {
     <img className="lp-build__art" src="/img/court-art.svg" alt="" loading="lazy" />
     <div className="lp-build__inner">
       <div className="lp-build__pick">
-        <p className="saas-kicker">{t('MONTA À MEDIDA', 'BUILD YOUR OWN')}</p>
-        <h2>{t('O próximo torneio pode começar hoje.', 'Your next tournament can start today.')}</h2>
+        <p className="saas-kicker">{t('CUSTOM · MONTA À MEDIDA', 'CUSTOM · BUILD YOUR OWN')}</p>
+        <h2>{t('Nenhum plano encaixa? Monta o teu.', 'No plan fits? Build your own.')}</h2>
         <p className="lp-build__sub">{t(`Escolhe só o que precisas, desde ${euro(CUSTOM.base, 'pt')}. Vês o preço a mudar e o torneio fica pronto logo depois de pagares.`, `Pick only what you need, from ${euro(CUSTOM.base, 'en')}. Watch the price change; your tournament is ready right after you pay.`)}</p>
 
         <div className="lp-build__presets" role="group" aria-label={t('Começar de', 'Start from')}>
@@ -70,7 +71,12 @@ export default function LpBuild({ lang, euro }) {
 
         <div className="lp-build__kind" role="radiogroup" aria-label={t('Tipo de torneio', 'Tournament type')}>
           <button type="button" role="radio" aria-checked={kind === 'pro'} className={kind === 'pro' ? 'on' : ''} onClick={() => setKind('pro')}><b>{t('Profissional', 'Professional')}</b><small>{t('ITF, ATP, WTA, nacionais', 'ITF, ATP, WTA, national')}</small></button>
-          <button type="button" role="radio" aria-checked={kind === 'social'} className={kind === 'social' ? 'on' : ''} onClick={() => setKind('social')}><b>{t('Social', 'Social')}</b><small>{t(`Quadros e resultados · +${euro(CUSTOM.social.price, 'pt')}`, `Draws and results · +${euro(CUSTOM.social.price, 'en')}`)}</small></button>
+          <button type="button" role="radio" aria-checked={kind === 'social'} className={kind === 'social' ? 'on' : ''} onClick={() => setKind('social')}><b>{t('Social', 'Social')}</b><small>{t(`Quadros e resultados · −${Math.round((1 - TIPO.social.fator) * 100)}% no total`, `Draws and results · −${Math.round((1 - TIPO.social.fator) * 100)}% off the total`)}</small></button>
+        </div>
+
+        <div className="lp-build__dur" role="radiogroup" aria-label={t('Duração do torneio', 'Tournament length')}>
+          <span>{t('Duração', 'Length')}</span>
+          {DURACAO.map((d) => <button type="button" role="radio" aria-checked={dur === d.id} key={d.id} className={dur === d.id ? 'on' : ''} onClick={() => setDur(d.id)}>{pt ? d.ptc : d.enc}</button>)}
         </div>
 
         <div className="lp-build__mods">
@@ -103,9 +109,9 @@ export default function LpBuild({ lang, euro }) {
         <div className="lp-build__total">
           <span>{t('Total do torneio', 'Tournament total')}</span>
           <strong>{euro(mostrado, lang)}</strong>
-          <small>{t('Pagamento único · sem mensalidades', 'One-off payment · no monthly fees')}</small>
+          <small>{t(`${D.pt} · ${kind === 'social' ? 'social' : 'profissional'} · pagamento único`, `${D.en} · ${kind === 'social' ? 'social' : 'professional'} · one-off payment`)}</small>
         </div>
-        {melhor ? <a className="lp-build__hint" href={`/?checkout=${melhor.id}${marca ? '&marca=1' : ''}`}>💡 {t(`O plano ${melhor.name} já inclui tudo isto por ${euro(melhor.total, 'pt')}.`, `The ${melhor.name} plan already includes all this for ${euro(melhor.total, 'en')}.`)} <u>{t('Escolher', 'Choose')}</u></a> : null}
+        {melhor ? <a className="lp-build__hint" href={`/?checkout=${melhor.id}${kind === 'social' ? '&tipo=social' : ''}${marca ? '&marca=1' : ''}`}>💡 {t(`O plano ${melhor.name} já inclui tudo isto por ${euro(melhor.total, 'pt')}.`, `The ${melhor.name} plan already includes all this for ${euro(melhor.total, 'en')}.`)} <u>{t('Escolher', 'Choose')}</u></a> : null}
         <a className="btn btn--main lp-btn-lg lp-build__cta" href={`/?${qs}`}>{t('Criar o meu torneio', 'Create my tournament')} →</a>
         <a className="lp-build__mail" href="mailto:hello@lpjsports.pt">{t('Domínio próprio ou integrações? Pede uma proposta', 'Custom domain or integrations? Ask for a proposal')}</a>
       </aside>

@@ -214,12 +214,29 @@ test('Custom em demonstração: torneio social só com a competição e os módu
   assert.equal(c.status, 201);
   const s = await w.p('POST', `/api/loja/pedidos/${q(c.url).pedido}/simular`, { k: q(c.url).k });
   assert.equal(s.planName, 'Custom');
-  assert.equal(s.amount, 9900 + 2000 + 15000);
+  assert.equal(s.amount, Math.round((9900 + 2000 + 9000) * 0.6 / 100) * 100); // social: 60% do preço
   const m = (await w.t(s.slug, 'GET', '/api/config')).torneio;
   assert.equal(m.kind, 'social');
   assert.deepEqual(Object.keys(m.modules).filter((x) => m.modules[x]).sort(), ['avisos', 'comp']);
   assert.equal(s.links.team, undefined);
   assert.equal(s.links.prova, `/t/${s.slug}/prova`);
+  setNowOverride(null);
+});
+
+test('preço conforme a duração e o tipo: fim de semana mais barato, mais dias mais caro, social 60%', async () => {
+  setNowOverride('2027-03-01T08:00');
+  const w = mundo({ demo: true });
+  const valor = async (extra) => {
+    const c = await w.p('POST', '/api/loja/checkout', { ...PEDIDO, name: `Prova ${Math.random().toString(36).slice(2, 8)}`, ...extra });
+    return (await w.p('GET', `/api/loja/pedidos/${q(c.url).pedido}?k=${encodeURIComponent(q(c.url).k)}`)).amount;
+  };
+  assert.equal(await valor({ from: '2027-03-13', to: '2027-03-14' }), 35900); // Pro, 2 dias: ×0,8
+  assert.equal(await valor({ from: '2027-03-10', to: '2027-03-16' }), 44900); // 7 dias: preço do plano
+  assert.equal(await valor({ from: '2027-03-10', to: '2027-03-19' }), 62900); // 10 dias: ×1,4
+  assert.equal(await valor({ from: '2027-03-01', to: '2027-03-31' }), 80800); // 31 dias: ×1,8
+  assert.equal(await valor({ plan: 'business', kind: 'social' }), 53900); // social: ×0,6
+  // a identidade do clube soma-se sem multiplicar
+  assert.equal(await valor({ from: '2027-03-13', to: '2027-03-14', brand: { accent: '#2f80ed' } }), 35900 + 7900);
   setNowOverride(null);
 });
 

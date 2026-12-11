@@ -2,7 +2,9 @@
 // liga no torneio criado depois do pagamento e os textos que a página mostra. O servidor (server/loja.js) e o ecrã
 // (client/saas-v3.jsx e client/saas-v2.jsx) leem daqui: mudar um plano é mudar só este ficheiro.
 //
-// Preços em cêntimos de euro, pagamento único por torneio (sem subscrição).
+// Preços em cêntimos de euro, pagamento único por torneio (sem subscrição). O preço de cada plano é o de um torneio
+// profissional de 4 a 7 dias; depois multiplica-se pela duração (DURACAO) e pelo tipo (TIPO: os sociais são mais
+// baratos). A identidade do clube soma-se no fim, sem multiplicar.
 export const PLANOS = [
   {
     id: 'starter', name: 'Starter', price: 19900, maxCourts: 4, kinds: ['pro'],
@@ -32,7 +34,7 @@ export const CUSTOM = {
   id: 'custom', name: 'Custom', base: 9900, maxCourts: 12, kinds: ['pro', 'social'],
   pt: ['Página pública do torneio', 'Jogadores/as e códigos de acesso', 'Português e inglês', 'Só os módulos que escolheres', 'Até 12 campos'],
   en: ['Public tournament page', 'Players and access codes', 'Portuguese and English', 'Only the modules you choose', 'Up to 12 courts'],
-  social: { price: 15000, pt: 'Competição: quadros, ordem de jogos, resultados e arbitragem', en: 'Competition: draws, order of play, results and officiating' },
+  social: { price: 9000, pt: 'Competição: quadros, ordem de jogos, resultados e arbitragem', en: 'Competition: draws, order of play, results and officiating' },
   extras: [
     { id: 'campos', price: 6000, pt: 'Reservas de campos de treino', en: 'Practice-court bookings' },
     { id: 'avisos', price: 2000, pt: 'Avisos', en: 'Notices' },
@@ -56,7 +58,29 @@ export function custom(escolha, kind) {
   return { modules, price };
 }
 
+// Duração do torneio (dias de prova, do primeiro ao último): quanto mais dias, mais caro
+export const DURACAO = [
+  { id: 'fds', ate: 3, fator: 0.8, pt: 'Até 3 dias', en: 'Up to 3 days', ptc: 'Fim de semana', enc: 'Weekend' },
+  { id: 'semana', ate: 7, fator: 1, pt: '4 a 7 dias', en: '4 to 7 days', ptc: '1 semana', enc: '1 week' },
+  { id: 'duas', ate: 14, fator: 1.4, pt: '8 a 14 dias', en: '8 to 14 days', ptc: '2 semanas', enc: '2 weeks' },
+  { id: 'mes', ate: 31, fator: 1.8, pt: '15 a 31 dias', en: '15 to 31 days', ptc: 'Até 1 mês', enc: 'Up to 1 month' },
+  { id: 'longo', ate: 62, fator: 2.5, pt: '32 a 62 dias', en: '32 to 62 days', ptc: 'Até 2 meses', enc: 'Up to 2 months' },
+];
+// Tipo de torneio: o social (casual, de clube) custa menos do que o profissional
+export const TIPO = { pro: { fator: 1, pt: 'Profissional', en: 'Professional' }, social: { fator: 0.6, pt: 'Social', en: 'Social' } };
+const DIA = /^\d{4}-\d{2}-\d{2}$/;
+export function diasEntre(from, to) {
+  if (!DIA.test(String(from || '')) || !DIA.test(String(to || ''))) return null;
+  const n = Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86400000) + 1;
+  return n >= 1 ? n : null;
+}
+// escalão de duração (sem datas ainda: o de 4 a 7 dias)
+export const duracaoDe = (dias) => (dias ? DURACAO.find((x) => dias <= x.ate) || DURACAO[DURACAO.length - 1] : DURACAO[1]);
+// preço base × duração × tipo, arredondado ao euro
+export const precoFinal = (base, dias, kind) => Math.round((base * duracaoDe(dias).fator * (TIPO[kind] || TIPO.pro).fator) / 100) * 100;
+
 // O plano de um pedido: fixo (Starter, Pro, Business) ou Custom com os módulos escolhidos (d.modules, d.kind)
+// d.from, d.to: datas da prova (o preço depende da duração); d.kind: 'pro' ou 'social'
 // d.brand: com identidade do clube (soma o preço da opção, se o plano não a incluir)
 export function planoDoPedido(id, d = {}) {
   let p;
@@ -65,7 +89,11 @@ export function planoDoPedido(id, d = {}) {
     const c = custom(d.modules, d.kind);
     p = { id: 'custom', name: CUSTOM.name, maxCourts: CUSTOM.maxCourts, kinds: CUSTOM.kinds, modules: c.modules, price: c.price };
   }
-  if (!p || !d.brand) return p;
+  if (!p) return p;
+  const kind = p.kinds.includes(d.kind) ? d.kind : p.kinds[0];
+  const dias = diasEntre(d.from, d.to);
+  p = { ...p, basePrice: p.price, dias, duracao: duracaoDe(dias).id, kind, price: precoFinal(p.price, dias, kind) };
+  if (!d.brand) return p;
   return { ...p, price: p.price + marcaPreco(p.id), brand: true };
 }
 

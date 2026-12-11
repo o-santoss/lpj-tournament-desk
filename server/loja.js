@@ -206,7 +206,8 @@ export function makeLoja({ sql, criar, existe, log = () => {}, contaDe = async (
       };
       // Custom: guardam-se os módulos escolhidos (o preço calcula-se aqui, nunca vem do browser)
       if (brand) d.brand = brand;
-      const pl = base.id === 'custom' ? planoDoPedido('custom', { modules: b.modules, kind: d.kind, brand }) : base;
+      // preço final: plano × duração (datas) × tipo (os sociais são mais baratos); calcula-se sempre aqui
+      const pl = planoDoPedido(base.id, { modules: b.modules, kind: d.kind, brand, from: d.from, to: d.to });
       if (pl.id === 'custom') {
         d.modules = Object.keys(pl.modules);
         if (!d.modules.length && d.kind !== 'social') return refuse(400, 'loja_modulos');

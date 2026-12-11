@@ -1618,3 +1618,32 @@ body.embed .main { padding: 4px 0 8px; }
   .lp-build__bar b { font-size: 22px; color: var(--copper-2); font-variant-numeric: tabular-nums; }
   .lp-build__bar em { font-style: normal; font-weight: 800; font-size: 14px; padding: 10px 16px; border-radius: 999px; background: var(--copper); color: var(--copper-ink); }
 }
+
+/* ── Preço conforme a duração e o tipo (planos, «Monta o teu torneio» e checkout) ─────────── */
+.lp-precos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 auto 28px; }
+.lp-seg { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 5px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.lp-seg button { font: inherit; display: grid; gap: 1px; padding: 8px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer; text-align: center; transition: .15s; }
+.lp-seg button b { color: var(--text); font-size: 14px; }
+.lp-seg button small { font-size: 11px; }
+.lp-seg button:hover { background: rgba(255,255,255,.04); }
+.lp-seg button.on { background: var(--copper); color: var(--copper-ink); }
+.lp-seg button.on b { color: var(--copper-ink); }
+.saas-price { transition: color .2s; }
+.saas-plan--off { opacity: .55; }
+.saas-plan--off .saas-price { color: var(--muted); }
+.lp-build__dur { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lp-build__dur span { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.lp-build__dur button { font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: rgba(15,17,21,.55); color: var(--text); cursor: pointer; backdrop-filter: blur(6px); }
+.lp-build__dur button.on { border-color: var(--copper); box-shadow: inset 0 0 0 1px var(--copper); color: var(--copper-2); }
+.checkout-preco { grid-column: 1 / -1; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface-2); }
+.checkout-preco p { margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.checkout-preco p:first-child { border-top: 0; }
+.checkout-preco p span { display: grid; }
+.checkout-preco small { color: var(--muted); font-size: 12px; }
+.checkout-preco__total { background: rgba(var(--copper-rgb), .1); }
+.checkout-preco__total strong { font-size: 24px; color: var(--copper-2); }
+@media (max-width: 760px) {
+  .lp-seg { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .lp-seg--tipo { grid-template-columns: 1fr 1fr; }
+  .lp-seg button { padding: 8px 6px; }
+}
