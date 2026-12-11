@@ -87,7 +87,7 @@ export function planoDoPedido(id, d = {}) {
   if (String(id || '').toLowerCase() !== 'custom') p = plano(id);
   else {
     const c = custom(d.modules, d.kind);
-    p = { id: 'custom', name: CUSTOM.name, maxCourts: CUSTOM.maxCourts, kinds: CUSTOM.kinds, modules: c.modules, price: c.price };
+    p = { id: 'custom', name: CUSTOM.name, maxCourts: CUSTOM.maxCourts, kinds: CUSTOM.kinds, pt: CUSTOM.pt, en: CUSTOM.en, modules: c.modules, price: c.price };
   }
   if (!p) return p;
   const kind = p.kinds.includes(d.kind) ? d.kind : p.kinds[0];

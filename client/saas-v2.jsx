@@ -118,7 +118,7 @@ function Checkout({ lang, setLang }) {
     <a className="link" href="/#plans">← {t('Voltar aos planos', 'Back to plans')}</a>
     <p className="saas-kicker">{plan.name} · {isCustom ? `${t('desde', 'from')} ${euro(CUSTOM.base, lang)}` : `${euro(fixo.price, lang)} ${t('por torneio de 4 a 7 dias', 'per 4 to 7-day tournament')}`}</p>
     <h1>{t('Cria o teu torneio', 'Create your tournament')}</h1>
-    <ul className="checkout-feats">{(pt ? plan.pt : plan.en).map((x) => <li key={x}>{x}</li>)}</ul>
+    <ul className="checkout-feats">{(pt ? fixo.pt : fixo.en).map((x) => <li key={x}>{x}</li>)}</ul>
     <form onSubmit={submit}>
       <label className="field"><span>{t('Organização / clube', 'Organisation / club')}</span><input required maxLength={80} placeholder="Clube de Ténis" {...change('club')} /></label>
       <label className="field"><span>{t('Nome do torneio', 'Tournament name')}</span><input required maxLength={80} placeholder="Funchal Open 2027" {...change('name')} /></label>
