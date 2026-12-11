@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Ilustração original (LPJ Tournament Desk): campo de ténis visto de cima, com a trajetória de uma bola -->
+  <defs>
+    <radialGradient id="glow" cx="70%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#c8895a" stop-opacity=".35"/>
+      <stop offset=".45" stop-color="#c8895a" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#0f1115" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="surf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d5566"/>
+      <stop offset="1" stop-color="#143d4b"/>
+    </linearGradient>
+    <linearGradient id="apron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173f3a"/>
+      <stop offset="1" stop-color="#10302d"/>
+    </linearGradient>
+    <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e3b48c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#e3b48c" stop-opacity=".95"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="40%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#f4ff8a"/>
+      <stop offset="1" stop-color="#b9d22a"/>
+    </radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+    <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="none"/><circle cx="1" cy="1" r=".6" fill="#fff" opacity=".035"/><circle cx="4" cy="4" r=".5" fill="#000" opacity=".08"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f1115" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#0f1115" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#0f1115" stop-opacity=".1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#0f1115"/>
+  <g transform="translate(860 520) rotate(-16) scale(1.25)">
+    <rect x="-640" y="-360" width="1280" height="720" rx="10" fill="url(#apron)"/>
+    <rect x="-640" y="-360" width="1280" height="720" fill="url(#grain)"/>
+    <rect x="-475" y="-219" width="951" height="439" fill="url(#surf)"/>
+    <rect x="-475" y="-219" width="951" height="439" fill="url(#grain)"/>
+    <g fill="none" stroke="#f3efe8" stroke-opacity=".9" stroke-width="5">
+      <rect x="-475" y="-219" width="951" height="439"/>
+      <line x1="-475" y1="-164" x2="476" y2="-164"/>
+      <line x1="-475" y1="165" x2="476" y2="165"/>
+      <line x1="-256" y1="-164" x2="-256" y2="165"/>
+      <line x1="256" y1="-164" x2="256" y2="165"/>
+      <line x1="-256" y1="0" x2="256" y2="0"/>
+      <line x1="-475" y1="0" x2="-461" y2="0"/>
+      <line x1="462" y1="0" x2="476" y2="0"/>
+    </g>
+    <line x1="0" y1="-250" x2="0" y2="250" stroke="#0b0c0e" stroke-opacity=".55" stroke-width="16" filter="url(#soft)"/>
+    <line x1="0" y1="-250" x2="0" y2="250" stroke="#e9e4dc" stroke-width="6"/>
+    <circle cx="0" cy="-250" r="9" fill="#2b2f36"/><circle cx="0" cy="250" r="9" fill="#2b2f36"/>
+    <path d="M -380 140 Q -60 -120 300 -80" fill="none" stroke="url(#trail)" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>
+    <ellipse cx="318" cy="-58" rx="20" ry="8" fill="#000" opacity=".35" filter="url(#soft)"/>
+    <circle cx="306" cy="-84" r="15" fill="url(#ball)"/>
+    <path d="M 296 -95 q 10 10 22 4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/>
+  </g>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <rect width="1600" height="1000" fill="url(#fade)"/>
+</svg>

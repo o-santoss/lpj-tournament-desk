@@ -2,6 +2,7 @@
 // como funciona, planos (server/planos.js), identidade do clube, perguntas frequentes e chamada final.
 // «Escolher este plano» abre o checkout (client/saas-v2.jsx).
 import { PLANOS, CUSTOM, MARCA } from '../server/planos.js';
+import LpBuild from './saas-build.jsx';
 
 export const euro = (cents, lang) => new Intl.NumberFormat(lang === 'en' ? 'en-IE' : 'pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(cents / 100);
 
@@ -127,7 +128,7 @@ export default function SaasLanding({ lang, setLang }) {
       {/* PLANOS */}
       <section className="saas-plans" id="plans"><p className="saas-kicker">{t('PLANOS', 'PLANS')}</p><h2>{t('Escolhe o nível certo para o teu torneio', 'Choose the right level for your tournament')}</h2><p className="lp-plans__sub">{t('Preço por torneio. Sem mensalidades.', 'Price per tournament. No monthly fees.')}</p><div className="saas-plan-grid">{PLANOS.map((plan) => <article className={plan.featured ? 'saas-plan saas-plan--featured' : 'saas-plan'} key={plan.id}>{plan.featured && <b className="saas-badge">{t('Mais escolhido', 'Most popular')}</b>}<h3>{plan.name}</h3><p className="saas-price">{euro(plan.price, lang)}<em>{t('por torneio', 'per tournament')}</em></p><ul>{(pt ? plan.pt : plan.en).map((item) => <li key={item}>{item}</li>)}</ul><a className={plan.featured ? 'btn btn--main' : 'btn'} href={`/?checkout=${plan.id}`}>{t('Escolher este plano', 'Choose this plan')}</a></article>)}</div><p className="saas-premium">★ <b>{t('Premium · Identidade do clube', 'Premium · Club identity')}</b> {t(`O logótipo e as cores do teu clube em todas as páginas do torneio, por mais ${euro(MARCA.price, 'pt')}. Incluído no Business.`, `Your club logo and colours on every tournament page, for ${euro(MARCA.price, 'en')} extra. Included in Business.`)}</p><p className="lp-secure">🔒 {t('Pagamento seguro com Stripe · Torneio criado logo após o pagamento', 'Secure payment with Stripe · Tournament created right after payment')}</p></section>
 
-      <section className="saas-custom"><div><p className="saas-kicker">CUSTOM</p><h2>{t('Monta o teu torneio à medida', 'Build your own tournament')}</h2><p>{t(`Escolhe só os módulos de que precisas, desde ${euro(CUSTOM.base, 'pt')}. Pagas online e o torneio é criado logo, como nos outros planos.`, `Pick only the modules you need, from ${euro(CUSTOM.base, 'en')}. Pay online and your tournament is created straight away, like the other plans.`)}</p></div><div className="saas-custom__selected"><span>{t('Projeto personalizado', 'Custom project')}</span><strong>{t('Plano Custom', 'Custom plan')}</strong><span className="checkout-note">{t('Tu escolhes os módulos e o número de campos (até 12).', 'You choose the modules and the number of courts (up to 12).')}</span><a className="btn btn--main" href="/?checkout=custom">{t('Montar o meu torneio', 'Build my tournament')}</a><a className="link" href="mailto:hello@lpjsports.pt">{t('Precisas de domínio próprio ou integrações? Pedir proposta', 'Need a custom domain or integrations? Request a proposal')}</a></div></section>
+      <p className="lp-plans__more"><a href="#custom">{t('Precisas de outra combinação? Monta o teu torneio à medida ↓', 'Need a different mix? Build your own tournament ↓')}</a></p>
 
       {/* FAQ */}
       <section className="lp-faq">
@@ -135,16 +136,8 @@ export default function SaasLanding({ lang, setLang }) {
         <div className="lp-faq__list">{FAQ.map(([q, a]) => <details key={q[0]}><summary>{L(q)}</summary><p>{L(a)}</p></details>)}</div>
       </section>
 
-      {/* CHAMADA FINAL */}
-      <section className="lp-final">
-        <img src="/img/quinta-magnolia.jpg" alt="" loading="lazy" />
-        <div className="lp-final__shade" />
-        <div className="lp-final__inner">
-          <h2>{t('O próximo torneio pode começar hoje.', 'Your next tournament can start today.')}</h2>
-          <p>{t('Escolhe o plano e recebe o torneio pronto a usar em minutos.', 'Pick a plan and get your tournament ready in minutes.')}</p>
-          <a className="btn btn--main lp-btn-lg" href="#plans">{t('Criar o meu torneio', 'Create my tournament')}</a>
-        </div>
-      </section>
+      {/* MONTA À MEDIDA: chamada final e plano Custom numa só peça (client/saas-build.jsx) */}
+      <LpBuild lang={lang} euro={euro} />
     </main>
     <footer className="saas-footer"><span>{t('Uma plataforma LPJ Sports.', 'An LPJ Sports platform.')}</span><a href="mailto:hello@lpjsports.pt">hello@lpjsports.pt</a></footer>
   </div>;

@@ -48,8 +48,11 @@ function Checkout({ lang, setLang }) {
   const pedido = String(new URLSearchParams(location.search).get('checkout') || '').toLowerCase();
   const isCustom = pedido === 'custom';
   const fixo = isCustom ? CUSTOM : plano(pedido) || PLANOS.find((p) => p.featured);
-  const [data, setData] = useState({ club: '', name: '', venue: '', from: '', to: '', courts: Math.min(4, fixo.maxCourts), kind: fixo.kinds[0], email: '' });
-  const [mods, setMods] = useState(['campos', 'avisos', 'fotos']);
+  // vindo do «Monta o teu torneio» da página inicial: módulos, tipo e nome já escolhidos
+  const qp = new URLSearchParams(location.search);
+  const doUrl = (qp.get('mods') || '').split(',').filter((m) => CUSTOM.extras.some((x) => x.id === m));
+  const [data, setData] = useState({ club: '', name: (qp.get('nome') || '').slice(0, 80), venue: '', from: '', to: '', courts: Math.min(4, fixo.maxCourts), kind: fixo.kinds.includes(qp.get('tipo')) ? qp.get('tipo') : fixo.kinds[0], email: '' });
+  const [mods, setMods] = useState(qp.has('mods') ? doUrl : ['campos', 'avisos', 'fotos']);
   // Custom: o preço mostrado é só uma previsão; o servidor volta a calcular (server/planos.js)
   const plan = isCustom ? { ...CUSTOM, price: custom(mods, data.kind).price } : fixo;
   const temEquipa = mods.includes('caixa') || mods.includes('desafio');
