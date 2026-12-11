@@ -87,6 +87,8 @@ export class Plataforma extends DurableObject {
       adminCode: env.PLATFORM_CODE,
       // loja da página inicial: Stripe Checkout (segredos na Cloudflare); CHECKOUT_DEMO=1 só em ensaios, sem pagamento
       loja: { stripeKey: env.STRIPE_SECRET_KEY || null, webhookSecret: env.STRIPE_WEBHOOK_SECRET || null, demo: env.CHECKOUT_DEMO === '1' },
+      // contas dos clubes: link de entrada por email (Resend). Sem RESEND_API_KEY, em demonstração o link aparece no ecrã
+      conta: { resendKey: env.RESEND_API_KEY || null, emailFrom: env.MAIL_FROM || null },
       torneio: (slug, method, path, body) => paraTorneio(env, `t:${slug}`, new Request(`https://interno${path}`, {
         method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined,
       })),
@@ -146,7 +148,12 @@ export default {
         const res = await env.ASSETS.fetch(new Request(new URL('/', url), request));
         return withSecurity(await comTitulo(res, `Gestor da plataforma · ${MARCA}`, `${MARCA}, plataforma de torneios da LPJSPORTS.PT.`));
       }
-      if (p.startsWith('/api/gestor/') || p.startsWith('/api/circuito/') || p.startsWith('/api/loja/')) {
+      // Conta do clube (quem compra torneios): página da plataforma
+      if (p === '/conta' || p === '/conta/') {
+        const res = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+        return withSecurity(await comTitulo(res, `A minha conta · ${MARCA}`, `${MARCA}, plataforma de torneios da LPJSPORTS.PT.`));
+      }
+      if (p.startsWith('/api/gestor/') || p.startsWith('/api/circuito/') || p.startsWith('/api/loja/') || p === '/api/conta' || p.startsWith('/api/conta/')) {
         const stub = env.PLATAFORMA.get(env.PLATAFORMA.idFromName('plataforma'));
         return await stub.fetch(request);
       }

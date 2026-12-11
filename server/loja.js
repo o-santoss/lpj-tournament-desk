@@ -69,7 +69,8 @@ export async function assinaturaStripeValida(corpo, cabecalho, segredo, agoraSeg
 
 // criar(slug, cfgBody) → { status, data } (cria o torneio e dá o código do diretor; ver server/plataforma.js)
 // existe(slug) → true se o endereço já está usado ou é reservado
-export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null, webhookSecret = null, demo = false, fetchImpl = (...a) => fetch(...a) }) {
+// contaDe(request) → email da conta com sessão (ou null); aoCriar(pedido, origin) → depois de o torneio ser criado
+export function makeLoja({ sql, criar, existe, log = () => {}, contaDe = async () => null, aoCriar = async () => {}, stripeKey = null, webhookSecret = null, demo = false, fetchImpl = (...a) => fetch(...a) }) {
   sql.exec(`CREATE TABLE IF NOT EXISTS loja_pedidos (
     id TEXT PRIMARY KEY,
     token TEXT NOT NULL,
@@ -119,7 +120,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
 
   // Paga e ainda sem torneio: cria-o (uma só vez, mesmo que o Stripe avise duas vezes e a página pergunte ao mesmo tempo)
   const aCriar = new Set();
-  async function entregar(id) {
+  async function entregar(id, origin) {
     const o = sql.get('SELECT * FROM loja_pedidos WHERE id = ?', id);
     if (!o || o.status !== 'pago' || aCriar.has(id)) return;
     aCriar.add(id);
@@ -142,6 +143,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
       }
       sql.run("UPDATE loja_pedidos SET status = 'criado', slug = ?, code = ?, done_at = ? WHERE id = ? AND status = 'pago'", slug, r.data.code, isoNow(), id);
       log('torneio_comprado', { pedido: id, slug, plan: o.plan, club: d.club });
+      if (origin) await aoCriar(sql.get('SELECT * FROM loja_pedidos WHERE id = ?', id), origin);
     } finally {
       aCriar.delete(id);
     }
@@ -209,7 +211,8 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
         d.modules = Object.keys(pl.modules);
         if (!d.modules.length && d.kind !== 'social') return refuse(400, 'loja_modulos');
       }
-      const email = clean(b.email, 120).toLowerCase();
+      // a conta é o email: com sessão aberta, o torneio fica na conta de quem está a comprar
+      const email = (await contaDe(request)) || clean(b.email, 120).toLowerCase();
       if (!d.club) return refuse(400, 'loja_clube');
       if (!EMAIL.test(email)) return refuse(400, 'loja_email');
       if (!Number.isInteger(d.courts) || d.courts < 1 || d.courts > pl.maxCourts) return refuse(400, 'loja_campos', { max: pl.maxCourts });
@@ -253,7 +256,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
       if (m === 'POST' && mm[2]) {
         if (modo !== 'demo') return refuse(403, 'loja_sem_demo');
         marcarPago(id);
-        await entregar(id);
+        await entregar(id, url.origin);
         return json(200, estado(sql.get('SELECT * FROM loja_pedidos WHERE id = ?', id)));
       }
       if (m !== 'GET' || mm[2]) return refuse(404, 'not_found');
@@ -264,7 +267,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
           if (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') marcarPago(id);
         } catch (e) { console.error('stripe: estado do pedido', String((e && e.message) || e)); }
       }
-      await entregar(id);
+      await entregar(id, url.origin);
       return json(200, estado(sql.get('SELECT * FROM loja_pedidos WHERE id = ?', id)));
     }
 
@@ -280,7 +283,7 @@ export function makeLoja({ sql, criar, existe, log = () => {}, stripeKey = null,
         const o = id && sql.get('SELECT id, stripe_session FROM loja_pedidos WHERE id = ?', id);
         if (o && o.stripe_session === s.id && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required')) {
           marcarPago(id);
-          await entregar(id);
+          await entregar(id, url.origin);
         }
       }
       return json(200, { received: true });

@@ -13,10 +13,12 @@ import GestorApp from './gestor.jsx';
 import { PhotosPage, Header, Footer } from './ui.jsx';
 import { CompPublicApp, RefereeApp, compOn } from './comp.jsx';
 import SaasCheckout from './saas-v2.jsx';
+import SaasConta from './conta.jsx';
 import SaasApp from './saas-v3.jsx';
 
 const isGestor = !BASE && /^\/gestor\/?$/.test(location.pathname);
-const isSaas = !BASE && /^\/$/.test(location.pathname);
+const isConta = !BASE && /^\/conta\/?$/.test(location.pathname); // conta do clube (quem compra torneios)
+const isSaas = !BASE && (/^\/$/.test(location.pathname) || isConta);
 
 // Endereço sem torneio (ou sem rede ao abrir): explica e deixa tentar outra vez
 function SemTorneio({ t, lang, setLang, estado }) {
@@ -50,6 +52,7 @@ function App({ estado }) {
       ? `${isGestor ? t('g_title') : t('nt_title')} · ${t('g_brand')}`
       : `${isPhotos ? t('photos') : isProva ? t('comp_pub_title') : isArb ? t('comp_arb_title') : isStaff ? t('staff_title') : isTeam ? t('team_title') : compOn() ? t('comp_hero') : t('app_title')} · ${tc.name}`;
   }, [lang, t, isStaff, isTeam, isPhotos, isProva, isArb, estado]);
+  if (isConta) return <SaasConta lang={lang} setLang={setLang} />;
   if (isSaas) return /[?&](checkout|pedido)=/.test(location.search) ? <SaasCheckout lang={lang} setLang={setLang} /> : <SaasApp lang={lang} setLang={setLang} />;
   if (isGestor) return <GestorApp t={t} lang={lang} setLang={setLang} />;
   if (estado !== 'ok') return <SemTorneio t={t} lang={lang} setLang={setLang} estado={estado} />;

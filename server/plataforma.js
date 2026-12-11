@@ -12,11 +12,13 @@
 //   POST  /api/gestor/importar              { slug, config, dados } cria o torneio com os dados de uma prova exportada do MLO
 //   POST  /api/gestor/torneios/:slug/ficheiro { itemId, name, file } fotografia ou PDF de uma fatura importada
 //   GET   /api/gestor/pedidos               pedidos da loja (planos comprados na página inicial)
+//   /api/conta/*                            contas dos clubes, com entrada por link no email (server/contas.js)
 //   /api/loja/*                             loja pública: planos, checkout e criação do torneio depois de pago (server/loja.js)
 import { sameText, newToken } from './db.js';
 import { isoNow } from './time.js';
 import { aggregate } from './circuito.js';
 import { makeLoja } from './loja.js';
+import { makeContas } from './contas.js';
 
 const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
 // endereços que não podem ser nome de torneio
@@ -34,7 +36,8 @@ const cache = new Map();
 
 // torneio(slug, method, path, body) → Response do Durable Object desse torneio
 // loja: { stripeKey, webhookSecret, demo, fetchImpl } (ver server/loja.js)
-export function makePlataforma({ sql, adminCode, torneio, loja: lojaOpts = {} }) {
+// conta: { resendKey, emailFrom } (ver server/contas.js)
+export function makePlataforma({ sql, adminCode, torneio, loja: lojaOpts = {}, conta: contaOpts = {} }) {
   sql.exec(`CREATE TABLE IF NOT EXISTS torneios (
     slug TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -89,8 +92,11 @@ export function makePlataforma({ sql, adminCode, torneio, loja: lojaOpts = {} })
     return { status: 201, data: { torneio: r.data, code: c.data.code } };
   }
 
+  const contas = makeContas({ sql, log, torneio, demo: !!lojaOpts.demo && !lojaOpts.stripeKey, fetchImpl: lojaOpts.fetchImpl, ...contaOpts });
   const loja = makeLoja({
     sql, log,
+    contaDe: (request) => contas.sessao(request),
+    aoCriar: (o, origin) => contas.torneioPronto(o, origin),
     criar: (slug, b) => criarTorneio(slug, b, 'loja'),
     existe: (slug) => !SLUG.test(slug) || RESERVADOS.has(slug) || !!sql.get('SELECT slug FROM torneios WHERE slug = ?', slug),
     ...lojaOpts,
@@ -104,6 +110,7 @@ export function makePlataforma({ sql, adminCode, torneio, loja: lojaOpts = {} })
 
     // Loja (página inicial): planos, checkout e torneio criado depois de pago — sem sessão do gestor
     if (p.startsWith('/api/loja/')) return (await loja.handle(request)) || refuse(404, 'not_found');
+    if (p === '/api/conta' || p.startsWith('/api/conta/')) return (await contas.handle(request)) || refuse(404, 'not_found');
 
     // Público (site lpjsports.pt): Circuito Social de Níveis de uma época — etapas, pontos, classificação geral e atletas.
     // Junta os torneios que o gestor marcou como etapa do circuito dessa época; os outros torneios nunca aparecem aqui.
@@ -211,6 +218,7 @@ export function makePlataforma({ sql, adminCode, torneio, loja: lojaOpts = {} })
           kind: c0.kind, name: c0.name, venue: c0.venue, from: c0.days[0], to: c0.days.at(-1),
           staffFrom: same ? '' : c0.staffDays[0], staffTo: same ? '' : c0.staffDays.at(-1),
           courts: c0.courts.length, courtNames: c0.courtNames, tz: c0.tz, teamAreas: c0.teamAreas, modules: c0.modules, itf: c0.itf, show: c0.show, circuit: c0.circuit,
+          ...(c0.brand ? { brand: { accent: c0.brand.accent, fundo: c0.brand.fundo } } : {}), // o logótipo volta a pôr-se no painel
         };
         const r = await passa(await torneio(slug, 'POST', '/__plataforma/config', cfgBody));
         if (r.status >= 400) return json(r.status, r.data);
@@ -218,6 +226,8 @@ export function makePlataforma({ sql, adminCode, torneio, loja: lojaOpts = {} })
         await torneio(t.slug, 'POST', '/__plataforma/arquivar');
         sql.run('UPDATE torneios SET archived_at = ? WHERE slug = ?', isoNow(), t.slug);
         const c = await passa(await torneio(slug, 'POST', '/__plataforma/codigo'));
+        // a compra (e a conta do clube) acompanha o torneio para o endereço novo
+        sql.run("UPDATE loja_pedidos SET slug = ?, code = ? WHERE slug = ? AND status = 'criado'", slug, c.data.code, t.slug);
         log('torneio_endereco', { de: t.slug, para: slug });
         return json(200, { torneio: r.data, code: c.data.code });
       }
@@ -237,6 +247,7 @@ export function makePlataforma({ sql, adminCode, torneio, loja: lojaOpts = {} })
       if (m === 'POST' && mm[2] === '/codigo') {
         const c = await passa(await torneio(t.slug, 'POST', '/__plataforma/codigo'));
         if (c.status >= 400) return json(c.status, c.data);
+        sql.run("UPDATE loja_pedidos SET code = ? WHERE slug = ? AND status = 'criado'", c.data.code, t.slug); // a conta do clube mostra o código atual
         log('codigo_diretor', { slug: t.slug });
         return json(200, { code: c.data.code });
       }

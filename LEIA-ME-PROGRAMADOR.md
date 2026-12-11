@@ -64,6 +64,10 @@ O `scripts/dev-plataforma.mjs` imita o worker com tudo em memória (ao parar, os
 - Loja (página inicial): `server/planos.js` (os 3 planos: preço, módulos, máximo de campos — mudar um plano é só aqui),
   `server/loja.js` (pedidos, Stripe Checkout, aviso do Stripe e criação do torneio depois de pago) → `client/saas-v3.jsx`
   (planos) e `client/saas-v2.jsx` (checkout e página final com o endereço e o código do diretor). Testes: `test/loja.test.js`.
+- Contas dos clubes (quem compra): `server/contas.js` → `client/conta.jsx` (página `/conta`). Sem palavra-passe: entra-se com
+  um link enviado por email (15 minutos, uma vez só). A conta é o email: mostra os torneios e pagamentos da loja com esse
+  email (também os de antes das contas), o código do diretor (com botão para um novo) e a identidade do clube para
+  reutilizar. Os links e as sessões só se guardam como hash. Testes: `test/contas.test.js`.
 - `client/gestor.jsx` — página do gestor. Textos em português e inglês em `client/i18n.js` e `client/comp-i18n.js`.
 - `public/app.css` — estilos (cores da LPJ Sports).
 - `test/` — testes de tudo o que está acima (`npm test`).
@@ -77,6 +81,10 @@ O `scripts/dev-plataforma.mjs` imita o worker com tudo em memória (ao parar, os
 - Loja: `STRIPE_SECRET_KEY` (segredo; no ambiente de teste, a chave `sk_test_…`) e `STRIPE_WEBHOOK_SECRET` (segredo do
   webhook do Stripe para `…/api/loja/webhook`, evento `checkout.session.completed`). `CHECKOUT_DEMO=1` (variável) liga um
   pagamento de demonstração sem Stripe, só para ensaios. Sem nenhum dos dois, a loja não aceita pedidos.
+- Contas dos clubes: `RESEND_API_KEY` (o mesmo segredo dos emails) e `MAIL_FROM` (remetente de um domínio verificado no
+  Resend, p. ex. `LPJ Tournament Desk <contas@lpjsports.pt>`). Sem `RESEND_API_KEY`, com `CHECKOUT_DEMO=1` e sem Stripe, o
+  link de entrada aparece no ecrã (só para ensaios: assim qualquer pessoa entra em qualquer conta). Com o Stripe ligado isso
+  nunca acontece: sem `RESEND_API_KEY` não há entrada na conta.
 - `DEFAULT_TOURNAMENT` (variável) e `MLO_NOW` (só para testes de hora).
 
 ## Regras do Luís (valem sempre)

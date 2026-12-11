@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { plano, PLANOS, CUSTOM, custom, MARCA, FUNDOS, CORES, marcaPreco } from '../server/planos.js';
 import { brandVars, lerLogo, LOGO_ACCEPT } from './marca.js';
 import { SaasNav, euro } from './saas-v3.jsx';
+import { contaToken, contaApi } from './conta.jsx';
 
 const ERROS = {
   loja_fechada: ['Os pagamentos ainda não estão ativos. Tenta mais tarde ou fala connosco.', 'Payments are not active yet. Please try later or contact us.'],
@@ -26,7 +27,8 @@ const erro = (e, pt) => { const x = ERROS[e && e.code] || ['Algo correu mal. Ten
 
 async function api(method, path, body) {
   let r;
-  try { r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); } catch { throw { code: 'network' }; }
+  const tok = contaToken(); // com a conta aberta, o torneio fica nela
+  try { r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: `Conta ${tok}` } : {}) }, body: body ? JSON.stringify(body) : undefined }); } catch { throw { code: 'network' }; }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw (j.error || { code: 'server_error' });
   return j;
@@ -68,6 +70,20 @@ function Checkout({ lang, setLang }) {
   const [modo, setModo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  // conta do clube aberta neste browser: o email é o da conta e pode reutilizar-se a identidade guardada
+  const [conta, setConta] = useState(null);
+  useEffect(() => {
+    if (!contaToken()) return;
+    contaApi('GET', '/api/conta').then((c) => { setConta(c); setData((d) => ({ ...d, email: c.email })); }).catch(() => {});
+  }, []);
+  async function usarMarca() {
+    try {
+      const r = await contaApi('GET', '/api/conta/marca');
+      if (!r.marca) return;
+      setBrand({ accent: r.marca.accent, fundo: r.marca.fundo });
+      if (r.marca.logo) { setLogo(r.marca.logo); setLogoErr(''); }
+    } catch (er) { setLogoErr(erro(er, pt)); }
+  }
   useEffect(() => { api('GET', '/api/loja/planos').then((r) => setModo(r.pagamento)).catch(() => setModo('off')); }, []);
   const change = (key) => ({ value: data[key], onChange: (e) => setData({ ...data, [key]: e.target.value }) });
   async function submit(e) {
@@ -110,6 +126,7 @@ function Checkout({ lang, setLang }) {
       <fieldset className={`checkout-mods marca${brandOn ? ' marca--on' : ''}`}>
         <legend>{t('Premium', 'Premium')}</legend>
         <label className="checkout-mod"><input type="checkbox" checked={brandOn} onChange={(e) => setBrandOn(e.target.checked)} /><span><b className="marca__title">{t('Identidade do clube', 'Club identity')}</b><br /><small>{t('O logótipo e as cores do clube em todas as páginas do torneio: jogadores/as, equipa e diretor de prova.', 'Your club logo and colours on every tournament page: players, team and tournament director.')}</small></span><b>{precoMarca ? `+${euro(precoMarca, lang)}` : t('Incluído', 'Included')}</b></label>
+        {brandOn && conta && conta.marca ? <button type="button" className="btn btn--small marca__usar" onClick={usarMarca}>{t('Usar a identidade guardada na conta', 'Use the identity saved in your account')}</button> : null}
         {brandOn ? <div className="marca__grid">
           <div className="marca__opts">
             <label className="field"><span>{t('Logótipo (PNG, JPG, WebP ou SVG)', 'Logo (PNG, JPG, WebP or SVG)')}</span><input type="file" accept={LOGO_ACCEPT} onChange={escolherLogo} />{logoErr ? <small className="checkout-err" role="alert">{logoErr}</small> : logo ? <small className="marca__ok">✓ {t('Logótipo pronto', 'Logo ready')}</small> : <small className="muted">{t('Obrigatório para a identidade do clube.', 'Required for club identity.')}</small>}</label>
@@ -120,7 +137,8 @@ function Checkout({ lang, setLang }) {
         </div> : null}
         {!isCustom && brandOn ? <p className="checkout-total"><span>{t('Total', 'Total')}</span><strong>{euro(total, lang)}</strong></p> : null}
       </fieldset>
-      <label className="field"><span>{t('Email da organização', 'Organisation email')}</span><input required type="email" maxLength={120} placeholder="email@clube.pt" {...change('email')} /></label>
+      {conta ? <label className="field"><span>{t('Conta do clube', 'Club account')}</span><input type="email" value={conta.email} readOnly /><small className="muted">{t('O torneio fica nesta conta.', 'The tournament goes into this account.')} <a href="/conta">{t('Mudar de conta', 'Switch account')}</a></small></label>
+        : <label className="field"><span>{t('Email da organização', 'Organisation email')}</span><input required type="email" maxLength={120} placeholder="email@clube.pt" {...change('email')} /><small className="muted">{t('É a conta do clube: os torneios, os pagamentos e os acessos ficam guardados neste email. Já compraste antes?', 'This is your club account: tournaments, payments and access are kept under this email. Bought before?')} <a href="/conta">{t('Entrar', 'Sign in')}</a></small></label>}
       {msg ? <p className="checkout-err" role="alert">{msg}</p> : null}
       {modo === 'demo' ? <p className="checkout-note">{t('Modo de demonstração: nenhum pagamento real é feito.', 'Demo mode: no real payment is made.')}</p> : null}
       {modo === 'off' ? <p className="checkout-err">{erro({ code: 'loja_fechada' }, pt)}</p> : null}
@@ -175,6 +193,7 @@ function Pedido({ lang, setLang }) {
       <div className="test-card"><span>{t('Código do diretor de prova', 'Tournament director code')}</span><strong>{o.code}</strong><small>{t('Guarda este código: é a chave do painel. Esta página (com o link que tens na barra do browser) volta a mostrá-lo.', 'Keep this code safe: it is the key to the panel. This page (with the link in your address bar) shows it again.')}</small><button type="button" className="btn btn--small" onClick={copiar}>{copiado ? t('Copiado ✓', 'Copied ✓') : t('Copiar código', 'Copy code')}</button></div>
       <div className="checkout-links">{linhas.map(([nome, p]) => <a key={p} className="demo-link" href={p}><span>{nome}</span><strong>{abs(p)}</strong></a>)}</div>
       <a className="btn btn--main" href={L.staff}>{t('Entrar no painel do diretor', 'Open the director panel')}</a>
+      <p className="checkout-note">{t(`O torneio ficou na conta de ${o.email}. Em «A minha conta» vês sempre os teus torneios, o código e os pagamentos.`, `The tournament is saved in the account for ${o.email}. In “My account” you can always see your tournaments, code and payments.`)} <a href="/conta">{t('A minha conta', 'My account')}</a></p>
     </>;
   } else if (o.status === 'falhou') corpo = <><h1>{t('Pagamento recebido', 'Payment received')}</h1><p className="checkout-err">{t('O pagamento foi confirmado, mas não conseguimos criar o torneio automaticamente. Já ficou registado e vamos tratar disso: escreve-nos para hello@lpjsports.pt com a referência ', 'Your payment was confirmed but we could not create the tournament automatically. It is on record and we will sort it out: email hello@lpjsports.pt with reference ')}<b>{o.id}</b>.</p></>;
   else if (modo === 'demo') corpo = <>

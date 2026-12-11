@@ -57,13 +57,13 @@ createServer(async (req, res) => {
     const send = async (r) => { res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); };
     const mk = (path) => new Request(new URL(path + url.search, url), { method: req.method, headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : body });
     let p = url.pathname;
-    if (p.startsWith('/api/gestor/') || p.startsWith('/api/circuito/') || p.startsWith('/api/loja/')) return send(await plat.handle(mk(p)));
+    if (p.startsWith('/api/gestor/') || p.startsWith('/api/circuito/') || p.startsWith('/api/loja/') || p.startsWith('/api/conta')) return send(await plat.handle(mk(p)));
     const t = p.match(/^\/t\/([a-z0-9][a-z0-9-]{2,39})(\/.*)?$/);
     if (t) {
       const resto = t[2] || '/';
       if (resto.startsWith('/api/')) return send(await torneioDO(`t:${t[1]}`).handle(mk(resto)));
       p = /^\/(staff|equipa|fotos|prova|arbitragem)?\/?$/.test(resto) ? '/index.html' : resto;
-    } else if (p === '/gestor' || p === '/') p = '/index.html';
+    } else if (p === '/gestor' || p === '/' || p === '/conta') p = '/index.html';
     const data = await readFile(join(R, 'public', p));
     res.writeHead(200, { 'Content-Type': TYPES[extname(p)] || 'application/octet-stream' });
     res.end(data);

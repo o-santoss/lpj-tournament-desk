@@ -1476,6 +1476,7 @@ body.embed .main { padding: 4px 0 8px; }
 /* tablet */
 @media (max-width: 1080px) {
   .lp-navlink { display: none; }
+  .lp-navlink.lp-navconta { display: inline-flex; }
   .lp-hero__inner { grid-template-columns: 1fr; }
   .lp-hero__visual { min-height: 0; max-width: 720px; width: 100%; margin: 10px auto 30px; }
   .lp-shot--desk { position: relative; top: 0; transform: none; }
@@ -1507,3 +1508,37 @@ body.embed .main { padding: 4px 0 8px; }
 @media (max-width: 480px) { .lp-mods__grid { grid-template-columns: 1fr; } }
 .lp-pain__card li { display: flex; gap: 10px; }
 .lp-pain__card li::before { margin-right: 0 !important; flex: none; }
+
+/* ── A minha conta (/conta) ───────────────────────────────────────────── */
+.conta-entrar { max-width: 560px; margin: 0 auto; width: 100%; }
+.conta-form { display: grid; gap: 14px; margin-top: 8px; }
+.conta-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.conta-head h1 { font-size: clamp(22px, 3vw, 30px); word-break: break-all; margin: 4px 0 0; }
+.conta-head__acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.conta .h3 { margin: 24px 0 12px; }
+.conta-ts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.conta-t { background: var(--surface-2); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.conta-t--arq { opacity: .6; }
+.conta-t header { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.conta-t h3 { margin: 0 0 2px; font-size: 17px; }
+.conta-tag { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.08); white-space: nowrap; }
+.conta-t__links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.conta-t__links a { color: var(--copper-2); }
+.conta-t__code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.conta-t__code span { width: 100%; color: var(--muted, #a39a8f); }
+.conta-t__code strong { font-family: ui-monospace, Menlo, monospace; font-size: 16px; letter-spacing: .04em; margin-right: 4px; }
+.btn--warn { background: #b44a3a; color: #fff; border-color: #b44a3a; }
+.conta-marca { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.conta-marca img { width: 56px; height: 56px; object-fit: contain; border-radius: 12px; background: var(--surface-2); padding: 4px; }
+.conta-marca__cor { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); }
+.conta-pay { display: grid; gap: 0; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; overflow: hidden; }
+.conta-pay__row { display: grid; grid-template-columns: 120px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid rgba(255,255,255,.06); font-size: 14px; }
+.conta-pay__row:first-child { border-top: 0; }
+.conta-pay__row small { display: block; }
+.marca__usar { justify-self: start; margin: 4px 0 8px; }
+.field small a, .checkout-note a { color: var(--copper-2); }
+@media (max-width: 760px) {
+  .conta-ts { grid-template-columns: 1fr; }
+  .conta-pay__row { grid-template-columns: 1fr auto; }
+  .conta-pay__row > span:first-child { grid-column: 1 / -1; color: var(--muted, #a39a8f); font-size: 12px; }
+}
